@@ -1,0 +1,98 @@
+.student-layout {
+    display: flex;
+    min-height: calc(100vh - 92px);
+    background-color: #1e252f;
+    color: white;
+}
+
+.student-dashboard {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+}
+
+.student-dashboard h1 {
+    font-size: 32px;
+    color: white;
+    margin: 0 0 8px;
+}
+
+.student-dashboard > p {
+    color: #b6bcc5;
+    margin: 0 0 28px;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background-color: #181f29;
+    border: 1px solid #354558;
+    border-radius: 0;
+    padding: 22px;
+}
+
+.stat-card h3 {
+    font-size: 16px;
+    color: #b6bcc5;
+    margin: 0 0 15px;
+}
+
+.stat-card strong {
+    font-size: 42px;
+    color: #dceaff;
+}
+
+.student-dashboard h2 {
+    font-size: 24px;
+    color: white;
+    margin-bottom: 18px;
+}
+
+.dashboard-table {
+    background-color: #181f29;
+    border: 1px solid #354558;
+    border-radius: 0;
+    min-height: 300px;
+    overflow-x: auto;
+}
+
+.dashboard-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+    padding: 20px;
+    text-align: left;
+    border-bottom: 1px solid #354558;
+}
+
+.dashboard-table th {
+    background-color: #222f40;
+    color: #b6bcc5;
+    font-weight: 500;
+}
+
+.dashboard-table td {
+    color: white;
+}
+
+.dashboard-table tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 900px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .student-dashboard {
+        padding: 20px;
+    }
+}

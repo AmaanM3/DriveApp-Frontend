@@ -1,12 +1,13 @@
+import { NavLink } from "react-router";
 import "./Header.css";
 
 function Header() {
     return (
         <header className="header">
-            <div className="header-logo">
+            <NavLink to="/" className="header-logo">
                 <h1>DriveApp</h1>
                 <p>Køreskole</p>
-            </div>
+            </NavLink>
 
             <div className="header-content">
                 <div className="header-top">
@@ -17,24 +18,19 @@ function Header() {
 
                 <nav className="header-nav">
                     <div className="nav-left">
-                        <button onClick={() => (window.location.hash = "home")}>
-                            Forside
-                        </button>
-
-                        <button>Køretimer</button>
+                        <NavLink to="/">Forside</NavLink>
+                        <NavLink to="/login">Køretimer</NavLink>
                     </div>
 
                     <div className="nav-right">
-                        <button onClick={() => (window.location.hash = "login")}>
-                            Log ind
-                        </button>
+                        <NavLink to="/login">Log ind</NavLink>
 
-                        <button
+                        <NavLink
+                            to="/register"
                             className="register-button"
-                            onClick={() => (window.location.hash = "register")}
                         >
                             Opret bruger
-                        </button>
+                        </NavLink>
                     </div>
                 </nav>
             </div>
