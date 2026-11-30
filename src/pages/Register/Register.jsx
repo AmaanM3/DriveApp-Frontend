@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import "./Register.css";
 
 function Register() {
@@ -102,7 +103,7 @@ function Register() {
 
                 <div className="register-footer">
                     <span>Har du allerede en konto?</span>
-                    <a href="#login">Log ind her</a>
+                    <Link to="/login">Log ind her</Link>
                 </div>
             </section>
         </main>

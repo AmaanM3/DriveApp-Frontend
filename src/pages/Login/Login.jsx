@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import "./Login.css";
 
 function Login() {
@@ -89,7 +90,7 @@ function Login() {
 
                 <div className="login-footer">
                     <span>Har du ikke en konto?</span>
-                    <a href="#register">Opret en bruger</a>
+                    <Link to="/register">Opret en bruger</Link>
                 </div>
             </section>
         </main>

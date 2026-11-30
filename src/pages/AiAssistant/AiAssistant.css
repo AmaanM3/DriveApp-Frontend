@@ -1,0 +1,125 @@
+.ai-assistant {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+    background-color: #1e252f;
+    color: white;
+}
+
+.ai-assistant h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.ai-assistant > p {
+    color: #b6bcc5;
+    margin: 0 0 28px;
+}
+
+.ai-conversation {
+    height: 540px;
+    background-color: #181f29;
+    border: 1px solid #354558;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.ai-conversation h2 {
+    font-size: 20px;
+    font-weight: 500;
+    color: #dceaff;
+    margin: 0 0 28px;
+}
+
+.ai-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    margin-bottom: 24px;
+}
+
+.ai-empty {
+    color: #b6bcc5;
+    text-align: center;
+    margin: auto;
+}
+
+.ai-message {
+    padding: 18px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: white;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ai-message.student {
+    align-self: flex-end;
+    background-color: #1b3e69;
+    max-width: 65%;
+}
+
+.ai-message.assistant {
+    align-self: flex-start;
+    background-color: #1e252f;
+    max-width: 80%;
+}
+
+.ai-form {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.ai-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    background-color: #222f40;
+    border: 1px solid #354558;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.ai-form input::placeholder {
+    color: #b6bcc5;
+}
+
+.ai-form input:focus {
+    border-color: #1565c0;
+}
+
+.ai-form button {
+    width: 170px;
+    padding: 13px;
+    background-color: #1565c0;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.ai-form button:hover {
+    background-color: #10479b;
+}
+
+.ai-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .ai-assistant {
+        padding: 20px;
+    }
+
+    .ai-form button {
+        width: 90px;
+    }
+}
