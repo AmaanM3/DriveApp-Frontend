@@ -1,0 +1,103 @@
+.manage-bookings {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+    background: #1e252f;
+    color: white;
+}
+
+.manage-bookings h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.manage-bookings p {
+    color: #b6bcc5;
+    margin: 0 0 28px;
+}
+
+.bookings-table {
+    background: #181f29;
+    border: 1px solid #354558;
+    min-height: 300px;
+    overflow-x: auto;
+}
+
+.bookings-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bookings-table th {
+    background: #222f40;
+    color: #b6bcc5;
+    text-align: left;
+}
+
+.bookings-table th,
+.bookings-table td {
+    padding: 16px;
+    border-bottom: 1px solid #354558;
+}
+
+.bookings-table td[colspan] {
+    text-align: center;
+    color: #b6bcc5;
+    padding: 40px;
+}
+
+.manage-bookings button {
+    background: #1565c0;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 12px 25px;
+    cursor: pointer;
+}
+
+.manage-bookings button:hover {
+    background: #10479b;
+}
+
+.manage-bookings button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.bookings-table button {
+    width: 140px;
+}
+
+.booking-details {
+    max-width: 690px;
+    background: #181f29;
+    border: 1px solid #354558;
+    padding: 28px;
+}
+
+.booking-details h2 {
+    margin: 0 0 20px;
+}
+
+.booking-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    padding: 18px 0;
+    border-bottom: 1px solid #354558;
+}
+
+.booking-row span:first-child {
+    color: #b6bcc5;
+}
+
+.booking-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+    .manage-bookings {
+        padding: 20px;
+    }
+}

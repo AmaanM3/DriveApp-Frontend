@@ -8,6 +8,11 @@ import AvailableLessons from "./pages/AvailableLessons/AvailableLessons";
 import MyBookings from "./pages/MyBookings/MyBookings";
 import AiAssistant from "./pages/AiAssistant/AiAssistant";
 import StudentProfile from "./pages/StudentProfile/StudentProfile";
+import InstructorDashboard from "./pages/InstructorDashboard/InstructorDashboard";
+import ManageLessons from "./pages/ManageLessons/ManageLessons";
+import ManageBookings from "./pages/ManageBookings/ManageBookings";
+import ManageStudents from "./pages/ManageStudents/ManageStudents";
+import InstructorProfile from "./pages/InstructorProfile/InstructorProfile";
 
 function AuthHeader() {
     return (
@@ -37,6 +42,7 @@ function AuthHeader() {
 function App() {
     return (
         <Routes>
+
             <Route path="/" element={
                 <>
                     <Header />
@@ -92,6 +98,42 @@ function App() {
                     <StudentProfile />
                 </>
             } />
+
+            <Route path="/instructor/dashboard" element={
+                <>
+                    <Header />
+                    <InstructorDashboard />
+                </>
+            } />
+
+            <Route path="/instructor/lessons" element={
+                <>
+                    <Header />
+                    <ManageLessons />
+                </>
+            } />
+
+            <Route path="/instructor/bookings" element={
+                <>
+                    <Header />
+                    <ManageBookings />
+                </>
+            } />
+
+            <Route path="/instructor/students" element={
+                <>
+                    <Header />
+                    <ManageStudents />
+                </>
+            } />
+
+            <Route path="/instructor/profile" element={
+                <>
+                    <Header />
+                    <InstructorProfile />
+                </>
+            } />    
+
         </Routes>
     );
 }

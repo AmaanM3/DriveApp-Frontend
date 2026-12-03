@@ -1,0 +1,96 @@
+.manage-students {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+    background: #1e252f;
+    color: white;
+}
+
+.manage-students h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.manage-students p {
+    color: #b6bcc5;
+    margin: 0 0 28px;
+}
+
+.students-table {
+    background: #181f29;
+    border: 1px solid #354558;
+    min-height: 300px;
+    overflow-x: auto;
+}
+
+.students-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.students-table th {
+    background: #222f40;
+    color: #b6bcc5;
+    text-align: left;
+}
+
+.students-table th,
+.students-table td {
+    padding: 16px;
+    border-bottom: 1px solid #354558;
+}
+
+.students-table td[colspan] {
+    text-align: center;
+    color: #b6bcc5;
+    padding: 40px;
+}
+
+.manage-students button {
+    background: #1565c0;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 12px 25px;
+    cursor: pointer;
+}
+
+.manage-students button:hover {
+    background: #10479b;
+}
+
+.students-table button {
+    width: 140px;
+}
+
+.student-details {
+    max-width: 690px;
+    background: #181f29;
+    border: 1px solid #354558;
+    padding: 28px;
+}
+
+.student-details h2 {
+    margin: 0 0 20px;
+}
+
+.student-details-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    padding: 18px 0;
+    border-bottom: 1px solid #354558;
+}
+
+.student-details-row span:first-child {
+    color: #b6bcc5;
+}
+
+.student-details button {
+    margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+    .manage-students {
+        padding: 20px;
+    }
+}
