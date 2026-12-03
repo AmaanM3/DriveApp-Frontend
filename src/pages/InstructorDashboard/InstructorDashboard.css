@@ -1,0 +1,110 @@
+.instructor-dashboard {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+    background-color: #1e252f;
+    color: white;
+}
+
+.instructor-dashboard h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.instructor-dashboard > p {
+    color: #b6bcc5;
+    margin: 0 0 28px;
+}
+
+.instructor-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.instructor-stat-card {
+    background-color: #181f29;
+    border: 1px solid #354558;
+    padding: 22px;
+    min-height: 138px;
+    box-sizing: border-box;
+}
+
+.instructor-stat-card p {
+    color: #b6bcc5;
+    font-size: 16px;
+    margin: 0 0 15px;
+}
+
+.instructor-stat-card h2 {
+    color: #d9eafb;
+    font-size: 42px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.instructor-section-title {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 16px;
+}
+
+.instructor-table-container {
+    background-color: #181f29;
+    border: 1px solid #354558;
+    min-height: 300px;
+    overflow-x: auto;
+}
+
+.instructor-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.instructor-table th {
+    background-color: #222f40;
+    color: #b6bcc5;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 16px;
+    text-align: left;
+}
+
+.instructor-table td {
+    color: white;
+    font-size: 14px;
+    padding: 16px;
+    border-top: 1px solid #354558;
+}
+
+.instructor-table .instructor-empty {
+    text-align: center;
+    color: #b6bcc5;
+    padding: 40px;
+}
+
+.instructor-button {
+    width: 140px;
+    padding: 12px;
+    background-color: #1565c0;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.instructor-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .instructor-dashboard {
+        padding: 20px;
+    }
+
+    .instructor-stats {
+        grid-template-columns: 1fr;
+    }
+}

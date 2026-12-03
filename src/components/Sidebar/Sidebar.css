@@ -1,17 +1,19 @@
 .sidebar {
-    width: 198px;
-    min-height: calc(100vh - 92px);
+    width: 220px;
+    flex-shrink: 0;
     background-color: #181f29;
     display: flex;
     flex-direction: column;
-    flex-shrink: 0;
+    padding: 22px 0;
+    box-sizing: border-box;
 }
 
 .sidebar h3 {
-    font-size: 14px;
-    color: #2584df;
-    padding: 20px 18px;
-    margin: 0;
+    color: #1565c0;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 0 18px;
+    margin: 0 0 24px;
 }
 
 .sidebar-nav {
@@ -20,12 +22,10 @@
     gap: 6px;
 }
 
-.sidebar-nav a,
-.sidebar-logout {
-    display: block;
-    padding: 15px 18px;
+.sidebar-nav a {
     color: white;
     text-decoration: none;
+    padding: 16px 18px;
     font-size: 15px;
 }
 
@@ -35,16 +35,17 @@
 
 .sidebar-nav a.active {
     background-color: #1b3c63;
-    color: #dceaff;
-    font-weight: 500;
+    color: #d9eafb;
 }
 
 .sidebar-logout {
     color: #b6bcc5;
+    text-decoration: none;
+    padding: 16px 18px;
     margin-top: auto;
-    margin-bottom: 20px;
+    font-size: 15px;
 }
 
 .sidebar-logout:hover {
-    background-color: #222f40;
+    color: white;
 }
