@@ -1,37 +1,46 @@
 import { NavLink } from "react-router";
-import "./Header.css";
+import styles from "./Header.module.css";
 
-function Header() {
+function Header({ simple = false }) {
     return (
-        <header className="header">
-            <NavLink to="/" className="header-logo">
+        <header className={styles.header}>
+            <NavLink to="/" className={styles.headerLogo}>
                 <h1>DriveApp</h1>
                 <p>Køreskole</p>
             </NavLink>
 
-            <div className="header-content">
-                <div className="header-top">
+            <div className={styles.headerContent}>
+                <div className={styles.headerTop}>
                     <span>Lær at køre sikkert</span>
                     <span>Book online</span>
                     <span>Hjælp til kørsel</span>
                 </div>
 
-                <nav className="header-nav">
-                    <div className="nav-left">
+                <nav className={styles.headerNav}>
+                    <div className={styles.navLeft}>
                         <NavLink to="/">Forside</NavLink>
-                        <NavLink to="/login">Køretimer</NavLink>
+
+                        {!simple && (
+                            <NavLink to="/login">
+                                Køretimer
+                            </NavLink>
+                        )}
                     </div>
 
-                    <div className="nav-right">
-                        <NavLink to="/login">Log ind</NavLink>
+                    {!simple && (
+                        <div className={styles.navRight}>
+                            <NavLink to="/login">
+                                Log ind
+                            </NavLink>
 
-                        <NavLink
-                            to="/register"
-                            className="register-button"
-                        >
-                            Opret bruger
-                        </NavLink>
-                    </div>
+                            <NavLink
+                                to="/register"
+                                className={styles.registerButton}
+                            >
+                                Opret bruger
+                            </NavLink>
+                        </div>
+                    )}
                 </nav>
             </div>
         </header>

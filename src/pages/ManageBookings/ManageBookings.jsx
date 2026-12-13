@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./ManageBookings.css";
+import styles from "./ManageBookings.module.css";
 
 function ManageBookings() {
     const [bookings, setBookings] = useState([]);
@@ -10,13 +10,13 @@ function ManageBookings() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className="manage-bookings">
+            <main className={styles.manageBookings}>
                 {!selectedBooking ? (
                     <>
                         <h1>Administrer bookinger</h1>
                         <p>Se og administrer bookinger</p>
 
-                        <div className="bookings-table">
+                        <div className={styles.bookingsTable}>
                             <table>
                                 <thead>
                                     <tr>
@@ -34,11 +34,16 @@ function ManageBookings() {
                                             <td>#{booking.id}</td>
                                             <td>{booking.studentId}</td>
                                             <td>{booking.lessonId}</td>
+
                                             <td>
-                                                {new Date(booking.bookingTime).toLocaleDateString("da-DK")}
+                                                {new Date(booking.bookingTime)
+                                                    .toLocaleDateString("da-DK")}
                                             </td>
+
                                             <td>
-                                                <button onClick={() => setSelectedBooking(booking)}>
+                                                <button
+                                                    onClick={() => setSelectedBooking(booking)}
+                                                >
                                                     Se
                                                 </button>
                                             </td>
@@ -47,7 +52,7 @@ function ManageBookings() {
 
                                     {bookings.length === 0 && (
                                         <tr>
-                                            <td colSpan="5">
+                                            <td colSpan={5}>
                                                 Ingen bookinger indlæst
                                             </td>
                                         </tr>
@@ -61,34 +66,36 @@ function ManageBookings() {
                         <h1>Bookingdetaljer</h1>
                         <p>Administrer dit køreforløb</p>
 
-                        <div className="booking-details">
+                        <div className={styles.bookingDetails}>
                             <h2>Booking #{selectedBooking.id}</h2>
 
-                            <div className="booking-row">
+                            <div className={styles.bookingRow}>
                                 <span>Elev</span>
                                 <span>{selectedBooking.studentId}</span>
                             </div>
 
-                            <div className="booking-row">
+                            <div className={styles.bookingRow}>
                                 <span>Køretime</span>
                                 <span>{selectedBooking.lessonId}</span>
                             </div>
 
-                            <div className="booking-row">
+                            <div className={styles.bookingRow}>
                                 <span>Bookingdato</span>
                                 <span>
-                                    {new Date(selectedBooking.bookingTime).toLocaleDateString("da-DK")}
+                                    {new Date(selectedBooking.bookingTime)
+                                        .toLocaleDateString("da-DK")}
                                 </span>
                             </div>
 
-                            <div className="booking-row">
-                                <span>Bookingtids­punkt</span>
+                            <div className={styles.bookingRow}>
+                                <span>Bookingtidspunkt</span>
                                 <span>
-                                    {new Date(selectedBooking.bookingTime).toLocaleTimeString("da-DK")}
+                                    {new Date(selectedBooking.bookingTime)
+                                        .toLocaleTimeString("da-DK")}
                                 </span>
                             </div>
 
-                            <div className="booking-buttons">
+                            <div className={styles.bookingButtons}>
                                 <button disabled>
                                     Annuller booking
                                 </button>

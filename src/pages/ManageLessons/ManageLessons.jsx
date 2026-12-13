@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./ManageLessons.css";
+import styles from "./ManageLessons.module.css";
 
 function ManageLessons() {
     const [lessons, setLessons] = useState([]);
@@ -40,10 +40,10 @@ function ManageLessons() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className="manage-lessons">
+            <main className={styles.manageLessons}>
                 {view === "list" ? (
                     <>
-                        <div className="lessons-header">
+                        <div className={styles.lessonsHeader}>
                             <div>
                                 <h1>Administrer køretimer</h1>
                                 <p>Se og administrer køretimer</p>
@@ -54,7 +54,7 @@ function ManageLessons() {
                             </button>
                         </div>
 
-                        <div className="lessons-table">
+                        <div className={styles.lessonsTable}>
                             <table>
                                 <thead>
                                     <tr>
@@ -71,14 +71,21 @@ function ManageLessons() {
                                     {lessons.map(lesson => (
                                         <tr key={lesson.id}>
                                             <td>{lesson.id}</td>
+
                                             <td>
-                                                {new Date(lesson.lessonTime).toLocaleString("da-DK")}
+                                                {new Date(lesson.lessonTime)
+                                                    .toLocaleString("da-DK")}
                                             </td>
+
                                             <td>
-                                                {lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}
+                                                {lesson.lessonType === "PRACTICAL"
+                                                    ? "Praktisk"
+                                                    : "Teori"}
                                             </td>
+
                                             <td>{lesson.durationMinutes} min.</td>
                                             <td>{lesson.instructorId}</td>
+
                                             <td>
                                                 <button onClick={() => editLesson(lesson)}>
                                                     Rediger
@@ -89,7 +96,7 @@ function ManageLessons() {
 
                                     {lessons.length === 0 && (
                                         <tr>
-                                            <td colSpan="6">
+                                            <td colSpan={6}>
                                                 Ingen køretimer indlæst
                                             </td>
                                         </tr>
@@ -101,16 +108,21 @@ function ManageLessons() {
                 ) : (
                     <>
                         <h1>
-                            {view === "create" ? "Opret køretime" : "Rediger køretime"}
+                            {view === "create"
+                                ? "Opret køretime"
+                                : "Rediger køretime"}
                         </h1>
 
                         <p>Administrer dit køreforløb</p>
 
-                        <form className="lesson-form"
-                              onSubmit={e => e.preventDefault()}>
-
+                        <form
+                            className={styles.lessonForm}
+                            onSubmit={e => e.preventDefault()}
+                        >
                             <h2>
-                                {view === "create" ? "Ny køretime" : "Opdater køretime"}
+                                {view === "create"
+                                    ? "Ny køretime"
+                                    : "Opdater køretime"}
                             </h2>
 
                             <label>Lektionstype</label>
@@ -151,7 +163,9 @@ function ManageLessons() {
                             />
 
                             <button type="submit" disabled>
-                                {view === "create" ? "Opret køretime" : "Gem ændringer"}
+                                {view === "create"
+                                    ? "Opret køretime"
+                                    : "Gem ændringer"}
                             </button>
 
                             {view === "edit" && (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import "./Register.css";
+import styles from "./Register.module.css";
 
 function Register() {
     const [message, setMessage] = useState("");
@@ -21,10 +21,10 @@ function Register() {
     }
 
     return (
-        <main className="register-page">
-            <section className="register-card">
-                <div className="register-heading">
-                    <div className="register-logo">
+        <main className={styles.registerPage}>
+            <section className={styles.registerCard}>
+                <div className={styles.registerHeading}>
+                    <div className={styles.registerLogo}>
                         <strong>DriveApp</strong>
                         <span>Køreskole</span>
                     </div>
@@ -36,7 +36,7 @@ function Register() {
                 </div>
 
                 <form
-                    className="register-form"
+                    className={styles.registerForm}
                     onSubmit={handleSubmit}
                     onChange={() => setMessage("")}
                 >
@@ -80,7 +80,9 @@ function Register() {
                         required
                     />
 
-                    <label htmlFor="confirmPassword">Bekræft adgangskode</label>
+                    <label htmlFor="confirmPassword">
+                        Bekræft adgangskode
+                    </label>
                     <input
                         id="confirmPassword"
                         name="confirmPassword"
@@ -90,18 +92,18 @@ function Register() {
                         required
                     />
 
-                    <button className="register-submit" type="submit">
+                    <button className={styles.registerSubmit} type="submit">
                         Opret en konto
                     </button>
 
                     {message && (
-                        <p className="register-message" role="status">
+                        <p className={styles.registerMessage} role="status">
                             {message}
                         </p>
                     )}
                 </form>
 
-                <div className="register-footer">
+                <div className={styles.registerFooter}>
                     <span>Har du allerede en konto?</span>
                     <Link to="/login">Log ind her</Link>
                 </div>

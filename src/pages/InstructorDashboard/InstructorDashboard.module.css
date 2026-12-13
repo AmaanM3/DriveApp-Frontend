@@ -1,4 +1,4 @@
-.instructor-dashboard {
+.instructorDashboard {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,24 +6,24 @@
     color: white;
 }
 
-.instructor-dashboard h1 {
+.instructorDashboard h1 {
     font-size: 32px;
     margin: 0 0 8px;
 }
 
-.instructor-dashboard > p {
+.instructorDashboard > p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.instructor-stats {
+.instructorStats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-bottom: 32px;
 }
 
-.instructor-stat-card {
+.instructorStatCard {
     background-color: #181f29;
     border: 1px solid #354558;
     padding: 22px;
@@ -31,38 +31,38 @@
     box-sizing: border-box;
 }
 
-.instructor-stat-card p {
+.instructorStatCard p {
     color: #b6bcc5;
     font-size: 16px;
     margin: 0 0 15px;
 }
 
-.instructor-stat-card h2 {
+.instructorStatCard h2 {
     color: #d9eafb;
     font-size: 42px;
     font-weight: 500;
     margin: 0;
 }
 
-.instructor-section-title {
+.instructorSectionTitle {
     font-size: 22px;
     font-weight: 500;
     margin: 0 0 16px;
 }
 
-.instructor-table-container {
+.instructorTableContainer {
     background-color: #181f29;
     border: 1px solid #354558;
     min-height: 300px;
     overflow-x: auto;
 }
 
-.instructor-table {
+.instructorTable {
     width: 100%;
     border-collapse: collapse;
 }
 
-.instructor-table th {
+.instructorTable th {
     background-color: #222f40;
     color: #b6bcc5;
     font-size: 14px;
@@ -71,20 +71,20 @@
     text-align: left;
 }
 
-.instructor-table td {
+.instructorTable td {
     color: white;
     font-size: 14px;
     padding: 16px;
     border-top: 1px solid #354558;
 }
 
-.instructor-table .instructor-empty {
+.instructorTable .instructorEmpty {
     text-align: center;
     color: #b6bcc5;
     padding: 40px;
 }
 
-.instructor-button {
+.instructorButton {
     width: 140px;
     padding: 12px;
     background-color: #1565c0;
@@ -94,17 +94,17 @@
     cursor: pointer;
 }
 
-.instructor-button:disabled {
+.instructorButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
-    .instructor-dashboard {
+    .instructorDashboard {
         padding: 20px;
     }
 
-    .instructor-stats {
+    .instructorStats {
         grid-template-columns: 1fr;
     }
 }

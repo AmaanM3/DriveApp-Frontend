@@ -1,4 +1,4 @@
-.my-bookings {
+.myBookings {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,51 +6,51 @@
     color: white;
 }
 
-.my-bookings h1 {
+.myBookings h1 {
     font-size: 32px;
     color: white;
     margin: 0 0 8px;
 }
 
-.my-bookings > p {
+.myBookings > p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.my-bookings-table {
+.myBookingsTable {
     background-color: #181f29;
     border: 1px solid #354558;
     min-height: 300px;
     overflow-x: auto;
 }
 
-.my-bookings-table table {
+.myBookingsTable table {
     width: 100%;
     border-collapse: collapse;
 }
 
-.my-bookings-table th,
-.my-bookings-table td {
+.myBookingsTable th,
+.myBookingsTable td {
     padding: 16px;
     text-align: left;
     border-bottom: 1px solid #354558;
 }
 
-.my-bookings-table th {
+.myBookingsTable th {
     background-color: #222f40;
     color: #b6bcc5;
     font-weight: 500;
 }
 
-.my-bookings-table td {
+.myBookingsTable td {
     color: white;
 }
 
-.my-bookings-table tr:last-child td {
+.myBookingsTable tr:last-child td {
     border-bottom: none;
 }
 
-.cancel-booking-button {
+.cancelBookingButton {
     background-color: #b91c1c;
     color: white;
     border: none;
@@ -60,17 +60,17 @@
     cursor: pointer;
 }
 
-.cancel-booking-button:hover {
+.cancelBookingButton:hover {
     background-color: #991b1b;
 }
 
-.cancel-booking-button:disabled {
+.cancelBookingButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
-    .my-bookings {
+    .myBookings {
         padding: 20px;
     }
 }

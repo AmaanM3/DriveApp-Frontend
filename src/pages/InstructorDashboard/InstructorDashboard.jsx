@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./InstructorDashboard.css";
+import styles from "./InstructorDashboard.module.css";
 
 function InstructorDashboard() {
     const [students, setStudents] = useState([]);
@@ -11,33 +11,33 @@ function InstructorDashboard() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className="instructor-dashboard">
+            <main className={styles.instructorDashboard}>
                 <h1>Kørelæreroversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
 
-                <div className="instructor-stats">
-                    <div className="instructor-stat-card">
+                <div className={styles.instructorStats}>
+                    <div className={styles.instructorStatCard}>
                         <p>Elever</p>
                         <h2>{students.length}</h2>
                     </div>
 
-                    <div className="instructor-stat-card">
+                    <div className={styles.instructorStatCard}>
                         <p>Køretimer</p>
                         <h2>{lessons.length}</h2>
                     </div>
 
-                    <div className="instructor-stat-card">
+                    <div className={styles.instructorStatCard}>
                         <p>Bookinger</p>
                         <h2>{bookings.length}</h2>
                     </div>
                 </div>
 
-                <h2 className="instructor-section-title">
+                <h2 className={styles.instructorSectionTitle}>
                     Kommende køretimer
                 </h2>
 
-                <div className="instructor-table-container">
-                    <table className="instructor-table">
+                <div className={styles.instructorTableContainer}>
+                    <table className={styles.instructorTable}>
                         <thead>
                             <tr>
                                 <th>Dato</th>
@@ -53,7 +53,7 @@ function InstructorDashboard() {
                                 <tr>
                                     <td
                                         colSpan={5}
-                                        className="instructor-empty"
+                                        className={styles.instructorEmpty}
                                     >
                                         Ingen køretimer indlæst
                                     </td>
@@ -86,7 +86,7 @@ function InstructorDashboard() {
 
                                         <td>
                                             <button
-                                                className="instructor-button"
+                                                className={styles.instructorButton}
                                                 disabled
                                             >
                                                 Se

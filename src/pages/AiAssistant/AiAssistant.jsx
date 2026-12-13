@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./AiAssistant.css";
+import styles from "./AiAssistant.module.css";
 
 function AiAssistant() {
     const [question, setQuestion] = useState("");
@@ -28,16 +28,16 @@ function AiAssistant() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className="ai-assistant">
+            <main className={styles.aiAssistant}>
                 <h1>AI-køreassistent</h1>
                 <p>Stil spørgsmål om kørsel og trafikregler</p>
 
-                <section className="ai-conversation">
+                <section className={styles.aiConversation}>
                     <h2>DriveApp-assistent</h2>
 
-                    <div className="ai-messages">
+                    <div className={styles.aiMessages}>
                         {messages.length === 0 && (
-                            <p className="ai-empty">
+                            <p className={styles.aiEmpty}>
                                 Start samtalen ved at stille et spørgsmål.
                             </p>
                         )}
@@ -45,7 +45,7 @@ function AiAssistant() {
                         {messages.map((message, index) => (
                             <div
                                 key={index}
-                                className={`ai-message ${message.role}`}
+                                className={`${styles.aiMessage} ${styles[message.role]}`}
                             >
                                 {message.text}
                             </div>
@@ -53,7 +53,7 @@ function AiAssistant() {
                     </div>
 
                     <form
-                        className="ai-form"
+                        className={styles.aiForm}
                         onSubmit={handleSubmit}
                     >
                         <input

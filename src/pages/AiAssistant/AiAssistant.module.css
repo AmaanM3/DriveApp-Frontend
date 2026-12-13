@@ -1,4 +1,4 @@
-.ai-assistant {
+.aiAssistant {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,17 +6,17 @@
     color: white;
 }
 
-.ai-assistant h1 {
+.aiAssistant h1 {
     font-size: 32px;
     margin: 0 0 8px;
 }
 
-.ai-assistant > p {
+.aiAssistant > p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.ai-conversation {
+.aiConversation {
     height: 540px;
     background-color: #181f29;
     border: 1px solid #354558;
@@ -26,14 +26,14 @@
     box-sizing: border-box;
 }
 
-.ai-conversation h2 {
+.aiConversation h2 {
     font-size: 20px;
     font-weight: 500;
     color: #dceaff;
     margin: 0 0 28px;
 }
 
-.ai-messages {
+.aiMessages {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -42,13 +42,13 @@
     margin-bottom: 24px;
 }
 
-.ai-empty {
+.aiEmpty {
     color: #b6bcc5;
     text-align: center;
     margin: auto;
 }
 
-.ai-message {
+.aiMessage {
     padding: 18px;
     font-size: 16px;
     line-height: 1.6;
@@ -57,25 +57,25 @@
     white-space: pre-wrap;
 }
 
-.ai-message.student {
+.aiMessage.student {
     align-self: flex-end;
     background-color: #1b3e69;
     max-width: 65%;
 }
 
-.ai-message.assistant {
+.aiMessage.assistant {
     align-self: flex-start;
     background-color: #1e252f;
     max-width: 80%;
 }
 
-.ai-form {
+.aiForm {
     display: flex;
     align-items: center;
     gap: 16px;
 }
 
-.ai-form input {
+.aiForm input {
     flex: 1;
     min-width: 0;
     padding: 14px;
@@ -86,15 +86,15 @@
     outline: none;
 }
 
-.ai-form input::placeholder {
+.aiForm input::placeholder {
     color: #b6bcc5;
 }
 
-.ai-form input:focus {
+.aiForm input:focus {
     border-color: #1565c0;
 }
 
-.ai-form button {
+.aiForm button {
     width: 170px;
     padding: 13px;
     background-color: #1565c0;
@@ -105,21 +105,21 @@
     cursor: pointer;
 }
 
-.ai-form button:hover {
+.aiForm button:hover {
     background-color: #10479b;
 }
 
-.ai-form button:disabled {
+.aiForm button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
-    .ai-assistant {
+    .aiAssistant {
         padding: 20px;
     }
 
-    .ai-form button {
+    .aiForm button {
         width: 90px;
     }
 }

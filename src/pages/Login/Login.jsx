@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import "./Login.css";
+import styles from "./Login.module.css";
 
 function Login() {
     const [role, setRole] = useState("student");
@@ -12,10 +12,10 @@ function Login() {
     }
 
     return (
-        <main className="login-page">
-            <section className="login-card">
-                <div className="login-heading">
-                    <div className="login-logo">
+        <main className={styles.loginPage}>
+            <section className={styles.loginCard}>
+                <div className={styles.loginHeading}>
+                    <div className={styles.loginLogo}>
                         <strong>DriveApp</strong>
                         <span>Køreskole</span>
                     </div>
@@ -25,15 +25,15 @@ function Login() {
                 </div>
 
                 <form
-                    className="login-form"
+                    className={styles.loginForm}
                     onSubmit={handleSubmit}
                     onChange={() => setMessage("")}
                 >
-                    <fieldset className="login-role">
+                    <fieldset className={styles.loginRole}>
                         <legend>Jeg er</legend>
 
-                        <div className="login-role-options">
-                            <label className={role === "student" ? "active" : ""}>
+                        <div className={styles.loginRoleOptions}>
+                            <label className={role === "student" ? styles.active : ""}>
                                 <input
                                     type="radio"
                                     name="role"
@@ -44,7 +44,7 @@ function Login() {
                                 Elev
                             </label>
 
-                            <label className={role === "instructor" ? "active" : ""}>
+                            <label className={role === "instructor" ? styles.active : ""}>
                                 <input
                                     type="radio"
                                     name="role"
@@ -77,18 +77,18 @@ function Login() {
                         required
                     />
 
-                    <button className="login-submit" type="submit">
+                    <button className={styles.loginSubmit} type="submit">
                         Log ind
                     </button>
 
                     {message && (
-                        <p className="login-message" role="status">
+                        <p className={styles.loginMessage} role="status">
                             {message}
                         </p>
                     )}
                 </form>
 
-                <div className="login-footer">
+                <div className={styles.loginFooter}>
                     <span>Har du ikke en konto?</span>
                     <Link to="/register">Opret en bruger</Link>
                 </div>

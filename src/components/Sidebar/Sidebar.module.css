@@ -16,29 +16,29 @@
     margin: 0 0 24px;
 }
 
-.sidebar-nav {
+.sidebarNav {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.sidebar-nav a {
+.sidebarNav a {
     color: white;
     text-decoration: none;
     padding: 16px 18px;
     font-size: 15px;
 }
 
-.sidebar-nav a:hover {
+.sidebarNav a:hover {
     background-color: #222f40;
 }
 
-.sidebar-nav a.active {
+.sidebarNav a[aria-current="page"] {
     background-color: #1b3c63;
     color: #d9eafb;
 }
 
-.sidebar-logout {
+.sidebarLogout {
     color: #b6bcc5;
     text-decoration: none;
     padding: 16px 18px;
@@ -46,6 +46,6 @@
     font-size: 15px;
 }
 
-.sidebar-logout:hover {
+.sidebarLogout:hover {
     color: white;
 }

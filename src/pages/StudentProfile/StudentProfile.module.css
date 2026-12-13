@@ -1,4 +1,4 @@
-.student-profile {
+.studentProfile {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,23 +6,23 @@
     color: white;
 }
 
-.student-profile h1 {
+.studentProfile h1 {
     font-size: 32px;
     margin: 0 0 8px;
 }
 
-.student-profile > p {
+.studentProfile > p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.profile-container {
+.profileContainer {
     display: flex;
     align-items: flex-start;
     gap: 30px;
 }
 
-.profile-card {
+.profileCard {
     width: 690px;
     max-width: 100%;
     background-color: #181f29;
@@ -31,14 +31,14 @@
     box-sizing: border-box;
 }
 
-.profile-card h2,
-.profile-edit-card h2 {
+.profileCard h2,
+.profileEditCard h2 {
     font-size: 24px;
     margin: 0 0 22px;
     color: white;
 }
 
-.profile-row {
+.profileRow {
     display: grid;
     grid-template-columns: 1fr 2fr;
     align-items: center;
@@ -46,18 +46,18 @@
     border-bottom: 1px solid #354558;
 }
 
-.profile-row span {
+.profileRow span {
     color: #b6bcc5;
     font-size: 15px;
 }
 
-.profile-row strong {
+.profileRow strong {
     color: white;
     font-weight: 500;
     overflow-wrap: anywhere;
 }
 
-.profile-button {
+.profileButton {
     background-color: #1565c0;
     color: white;
     border: none;
@@ -67,22 +67,22 @@
     cursor: pointer;
 }
 
-.profile-card .profile-button {
+.profileCard .profileButton {
     width: 220px;
     max-width: 100%;
     margin-top: 24px;
 }
 
-.profile-button:hover {
+.profileButton:hover {
     background-color: #10479b;
 }
 
-.profile-button:disabled {
+.profileButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.delete-account-button {
+.deleteAccountButton {
     width: 200px;
     padding: 12px;
     margin-top: 24px;
@@ -95,12 +95,12 @@
     flex-shrink: 0;
 }
 
-.delete-account-button:disabled {
+.deleteAccountButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.profile-edit-card {
+.profileEditCard {
     width: 550px;
     max-width: 100%;
     background-color: #181f29;
@@ -109,18 +109,18 @@
     box-sizing: border-box;
 }
 
-.profile-form {
+.profileForm {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.profile-form label {
+.profileForm label {
     color: #b6bcc5;
     font-size: 14px;
 }
 
-.profile-form input {
+.profileForm input {
     width: 100%;
     padding: 12px;
     background-color: #222f40;
@@ -132,16 +132,16 @@
     outline: none;
 }
 
-.profile-form input:focus {
+.profileForm input:focus {
     border-color: #1565c0;
 }
 
-.profile-form .profile-button {
+.profileForm .profileButton {
     width: 100%;
     margin-top: 5px;
 }
 
-.profile-back-button {
+.profileBackButton {
     background-color: #222f40;
     border: 1px solid #354558;
     color: white;
@@ -151,22 +151,22 @@
     cursor: pointer;
 }
 
-.profile-back-button:hover {
+.profileBackButton:hover {
     background-color: #354558;
 }
 
 @media (max-width: 1100px) {
-    .profile-container {
+    .profileContainer {
         flex-direction: column;
     }
 
-    .delete-account-button {
+    .deleteAccountButton {
         margin-top: 0;
     }
 }
 
 @media (max-width: 900px) {
-    .student-profile {
+    .studentProfile {
         padding: 20px;
     }
 }
