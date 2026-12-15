@@ -18,3 +18,10 @@ a {
     color: inherit;
     text-decoration: none;
 }
+
+.student-layout {
+    display: flex;
+    min-height: calc(100vh - 92px);
+    background-color: #1e252f;
+    color: white;
+}

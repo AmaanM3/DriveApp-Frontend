@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./MyBookings.css";
+import styles from "./MyBookings.module.css";
 
 function MyBookings() {
     const [bookings, setBookings] = useState([]);
@@ -9,11 +9,11 @@ function MyBookings() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className="my-bookings">
+            <main className={styles.myBookings}>
                 <h1>Mine bookinger</h1>
                 <p>Få overblik over dine bookinger</p>
 
-                <div className="my-bookings-table">
+                <div className={styles.myBookingsTable}>
                     <table>
                         <thead>
                             <tr>
@@ -39,7 +39,7 @@ function MyBookings() {
 
                                     <td>
                                         <button
-                                            className="cancel-booking-button"
+                                            className={styles.cancelBookingButton}
                                             disabled
                                         >
                                             Annuller

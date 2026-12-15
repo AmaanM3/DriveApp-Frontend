@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./StudentProfile.css";
+import styles from "./StudentProfile.module.css";
 
 function StudentProfile() {
     const [student, setStudent] = useState(null);
@@ -35,45 +35,45 @@ function StudentProfile() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className="student-profile">
+            <main className={styles.studentProfile}>
                 {!isEditing ? (
                     <>
                         <h1>Elevprofil</h1>
                         <p>Dine kontooplysninger</p>
 
-                        <div className="profile-container">
-                            <section className="profile-card">
+                        <div className={styles.profileContainer}>
+                            <section className={styles.profileCard}>
                                 <h2>Personlige oplysninger</h2>
 
-                                <div className="profile-row">
+                                <div className={styles.profileRow}>
                                     <span>Navn</span>
                                     <strong>
                                         {student?.name || "Ikke indlæst"}
                                     </strong>
                                 </div>
 
-                                <div className="profile-row">
+                                <div className={styles.profileRow}>
                                     <span>E-mail</span>
                                     <strong>
                                         {student?.email || "Ikke indlæst"}
                                     </strong>
                                 </div>
 
-                                <div className="profile-row">
+                                <div className={styles.profileRow}>
                                     <span>Telefonnummer</span>
                                     <strong>
                                         {student?.phoneNumber || "Ikke indlæst"}
                                     </strong>
                                 </div>
 
-                                <div className="profile-row">
+                                <div className={styles.profileRow}>
                                     <span>Rolle</span>
                                     <strong>
                                         {student ? "Elev" : "Ikke indlæst"}
                                     </strong>
                                 </div>
 
-                                <div className="profile-row">
+                                <div className={styles.profileRow}>
                                     <span>Konto-ID</span>
                                     <strong>
                                         {student
@@ -83,7 +83,7 @@ function StudentProfile() {
                                 </div>
 
                                 <button
-                                    className="profile-button"
+                                    className={styles.profileButton}
                                     onClick={handleEdit}
                                 >
                                     Rediger profil
@@ -91,7 +91,7 @@ function StudentProfile() {
                             </section>
 
                             <button
-                                className="delete-account-button"
+                                className={styles.deleteAccountButton}
                                 disabled
                             >
                                 Slet konto
@@ -103,11 +103,11 @@ function StudentProfile() {
                         <h1>Rediger elevprofil</h1>
                         <p>Opdater dine personlige oplysninger</p>
 
-                        <section className="profile-edit-card">
+                        <section className={styles.profileEditCard}>
                             <h2>Rediger konto</h2>
 
                             <form
-                                className="profile-form"
+                                className={styles.profileForm}
                                 onSubmit={event => event.preventDefault()}
                             >
                                 <label htmlFor="profile-name">
@@ -163,7 +163,7 @@ function StudentProfile() {
                                 />
 
                                 <button
-                                    className="profile-button"
+                                    className={styles.profileButton}
                                     type="submit"
                                     disabled
                                 >
@@ -171,7 +171,7 @@ function StudentProfile() {
                                 </button>
 
                                 <button
-                                    className="profile-back-button"
+                                    className={styles.profileBackButton}
                                     type="button"
                                     onClick={() => setIsEditing(false)}
                                 >

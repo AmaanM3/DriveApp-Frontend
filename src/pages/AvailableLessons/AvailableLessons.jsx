@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./AvailableLessons.css";
+import styles from "./AvailableLessons.module.css";
 
 function AvailableLessons() {
     const [lessons, setLessons] = useState([]);
@@ -10,13 +10,13 @@ function AvailableLessons() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className="available-lessons">
+            <main className={styles.availableLessons}>
                 {!selectedLesson ? (
                     <>
                         <h1>Ledige køretimer</h1>
                         <p>Se og administrer køretimer</p>
 
-                        <div className="lessons-table">
+                        <div className={styles.lessonsTable}>
                             <table>
                                 <thead>
                                     <tr>
@@ -57,7 +57,7 @@ function AvailableLessons() {
 
                                             <td>
                                                 <button
-                                                    className="book-button"
+                                                    className={styles.bookButton}
                                                     onClick={() => setSelectedLesson(lesson)}
                                                 >
                                                     Book
@@ -82,10 +82,10 @@ function AvailableLessons() {
                         <h1>Book køretime</h1>
                         <p>Se oplysninger og bekræft din booking</p>
 
-                        <section className="booking-details">
+                        <section className={styles.bookingDetails}>
                             <h2>Køretime #{selectedLesson.id}</h2>
 
-                            <div className="booking-detail">
+                            <div className={styles.bookingDetail}>
                                 <span>Type</span>
                                 <strong>
                                     {selectedLesson.lessonType === "PRACTICAL"
@@ -94,7 +94,7 @@ function AvailableLessons() {
                                 </strong>
                             </div>
 
-                            <div className="booking-detail">
+                            <div className={styles.bookingDetail}>
                                 <span>Dato</span>
                                 <strong>
                                     {new Date(selectedLesson.lessonTime)
@@ -102,7 +102,7 @@ function AvailableLessons() {
                                 </strong>
                             </div>
 
-                            <div className="booking-detail">
+                            <div className={styles.bookingDetail}>
                                 <span>Tid</span>
                                 <strong>
                                     {new Date(selectedLesson.lessonTime)
@@ -113,33 +113,33 @@ function AvailableLessons() {
                                 </strong>
                             </div>
 
-                            <div className="booking-detail">
+                            <div className={styles.bookingDetail}>
                                 <span>Varighed</span>
                                 <strong>
                                     {selectedLesson.durationMinutes} minutter
                                 </strong>
                             </div>
 
-                            <div className="booking-detail">
+                            <div className={styles.bookingDetail}>
                                 <span>Kørelærer</span>
                                 <strong>{selectedLesson.instructorId}</strong>
                             </div>
 
-                            <div className="booking-detail">
+                            <div className={styles.bookingDetail}>
                                 <span>Elev</span>
                                 <strong>Ikke indlæst</strong>
                             </div>
 
-                            <div className="booking-actions">
+                            <div className={styles.bookingActions}>
                                 <button
-                                    className="confirm-booking"
+                                    className={styles.confirmBooking}
                                     disabled
                                 >
                                     Bekræft booking
                                 </button>
 
                                 <button
-                                    className="cancel-booking"
+                                    className={styles.cancelBooking}
                                     onClick={() => setSelectedLesson(null)}
                                 >
                                     Tilbage

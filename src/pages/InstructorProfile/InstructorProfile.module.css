@@ -1,4 +1,4 @@
-.instructor-profile {
+.instructorProfile {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,40 +6,40 @@
     color: white;
 }
 
-.instructor-profile h1 {
+.instructorProfile h1 {
     font-size: 32px;
     margin: 0 0 8px;
 }
 
-.instructor-profile p {
+.instructorProfile p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.instructor-profile-card {
+.instructorProfileCard {
     max-width: 690px;
     background: #181f29;
     border: 1px solid #354558;
     padding: 28px;
 }
 
-.instructor-profile-card h2 {
+.instructorProfileCard h2 {
     margin: 0 0 20px;
 }
 
-.instructor-profile-row {
+.instructorProfileRow {
     display: grid;
     grid-template-columns: 1fr 2fr;
     padding: 18px 0;
     border-bottom: 1px solid #354558;
 }
 
-.instructor-profile-row span:first-child {
+.instructorProfileRow span:first-child {
     color: #b6bcc5;
 }
 
 @media (max-width: 900px) {
-    .instructor-profile {
+    .instructorProfile {
         padding: 20px;
     }
 }

@@ -1,8 +1,11 @@
-import "./Hero.css";
+import { useNavigate } from "react-router";
+import styles from "./Hero.module.css";
 
 function Hero() {
+    const navigate = useNavigate();
+
     return (
-        <section className="hero">
+        <section className={styles.hero}>
             <h2>
                 Dit kørekort.
                 <br />
@@ -17,7 +20,7 @@ function Hero() {
             <div>
                 <button>Book køretime</button>
 
-                <button onClick={() => (window.location.hash = "register")}>
+                <button onClick={() => navigate("/register")}>
                     Opret bruger
                 </button>
             </div>

@@ -1,4 +1,4 @@
-.manage-students {
+.manageStudents {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,47 +6,47 @@
     color: white;
 }
 
-.manage-students h1 {
+.manageStudents h1 {
     font-size: 32px;
     margin: 0 0 8px;
 }
 
-.manage-students p {
+.manageStudents p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.students-table {
+.studentsTable {
     background: #181f29;
     border: 1px solid #354558;
     min-height: 300px;
     overflow-x: auto;
 }
 
-.students-table table {
+.studentsTable table {
     width: 100%;
     border-collapse: collapse;
 }
 
-.students-table th {
+.studentsTable th {
     background: #222f40;
     color: #b6bcc5;
     text-align: left;
 }
 
-.students-table th,
-.students-table td {
+.studentsTable th,
+.studentsTable td {
     padding: 16px;
     border-bottom: 1px solid #354558;
 }
 
-.students-table td[colspan] {
+.studentsTable td[colspan] {
     text-align: center;
     color: #b6bcc5;
     padding: 40px;
 }
 
-.manage-students button {
+.manageStudents button {
     background: #1565c0;
     color: white;
     border: none;
@@ -55,42 +55,42 @@
     cursor: pointer;
 }
 
-.manage-students button:hover {
+.manageStudents button:hover {
     background: #10479b;
 }
 
-.students-table button {
+.studentsTable button {
     width: 140px;
 }
 
-.student-details {
+.studentDetails {
     max-width: 690px;
     background: #181f29;
     border: 1px solid #354558;
     padding: 28px;
 }
 
-.student-details h2 {
+.studentDetails h2 {
     margin: 0 0 20px;
 }
 
-.student-details-row {
+.studentDetailsRow {
     display: grid;
     grid-template-columns: 1fr 2fr;
     padding: 18px 0;
     border-bottom: 1px solid #354558;
 }
 
-.student-details-row span:first-child {
+.studentDetailsRow span:first-child {
     color: #b6bcc5;
 }
 
-.student-details button {
+.studentDetails button {
     margin-top: 24px;
 }
 
 @media (max-width: 900px) {
-    .manage-students {
+    .manageStudents {
         padding: 20px;
     }
 }

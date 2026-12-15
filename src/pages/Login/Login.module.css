@@ -1,4 +1,4 @@
-.login-page {
+.loginPage {
     display: grid;
     place-items: start center;
     min-height: calc(100vh - 114px);
@@ -8,7 +8,7 @@
         url("../../assets/hero-car.jpg") center / cover no-repeat;
 }
 
-.login-card {
+.loginCard {
     width: 100%;
     max-width: 500px;
     padding: 24px clamp(20px, 5vw, 72px) 44px;
@@ -18,12 +18,12 @@
     color: white;
 }
 
-.login-heading {
+.loginHeading {
     margin-bottom: 28px;
     text-align: center;
 }
 
-.login-logo {
+.loginLogo {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
@@ -32,53 +32,53 @@
     background-color: #10479b;
 }
 
-.login-logo strong {
+.loginLogo strong {
     font-size: 30px;
 }
 
-.login-logo span {
+.loginLogo span {
     margin-top: 2px;
     font-size: 13px;
 }
 
-.login-heading h2 {
+.loginHeading h2 {
     margin: 20px 0 6px;
     font-size: 28px;
 }
 
-.login-heading p {
+.loginHeading p {
     margin: 0;
     color: #b4becb;
     font-size: 15px;
 }
 
-.login-form {
+.loginForm {
     display: flex;
     flex-direction: column;
 }
 
-.login-role {
+.loginRole {
     min-width: 0;
     margin: 0 0 18px;
     padding: 0;
     border: 0;
 }
 
-.login-role legend,
-.login-form > label {
+.loginRole legend,
+.loginForm > label {
     margin-bottom: 6px;
     padding: 0;
     font-size: 14px;
     font-weight: 600;
 }
 
-.login-role-options {
+.loginRoleOptions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     border: 1px solid #526071;
 }
 
-.login-role-options label {
+.loginRoleOptions label {
     position: relative;
     display: grid;
     place-items: center;
@@ -87,11 +87,11 @@
     cursor: pointer;
 }
 
-.login-role-options label.active {
+.loginRoleOptions label.active {
     background-color: #1862b5;
 }
 
-.login-role-options input {
+.loginRoleOptions input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -101,13 +101,13 @@
     cursor: pointer;
 }
 
-.login-role-options label:focus-within {
+.loginRoleOptions label:focus-within {
     z-index: 1;
     outline: 2px solid #60a5fa;
     outline-offset: 2px;
 }
 
-.login-form > input {
+.loginForm > input {
     width: 100%;
     min-height: 42px;
     margin-bottom: 14px;
@@ -119,13 +119,13 @@
     font: inherit;
 }
 
-.login-form > input::placeholder {
+.loginForm > input::placeholder {
     color: #aab3c0;
     font-size: 14px;
 }
 
-.login-submit,
-.login-footer a {
+.loginSubmit,
+.loginFooter a {
     display: grid;
     place-items: center;
     min-height: 42px;
@@ -136,23 +136,24 @@
     cursor: pointer;
 }
 
-.login-submit {
+.loginSubmit {
     margin-top: 4px;
     border: none;
     background-color: #1862b5;
 }
 
-.login-submit:hover {
+.loginSubmit:hover {
     background-color: #10479b;
 }
 
-.login-message {
+.loginMessage {
     margin: 12px 0 0;
-    color: #d1d5db;
+    color: #60a5fa;
+    text-align: center;
     font-size: 14px;
 }
 
-.login-footer {
+.loginFooter {
     display: grid;
     gap: 10px;
     margin-top: 36px;
@@ -161,19 +162,19 @@
     text-align: center;
 }
 
-.login-footer a {
+.loginFooter a {
     border: 1px solid #526071;
     background-color: #1d2733;
     text-decoration: none;
 }
 
-.login-footer a:hover {
+.loginFooter a:hover {
     background-color: #2b3848;
 }
 
-.login-form > input:focus-visible,
-.login-submit:focus-visible,
-.login-footer a:focus-visible {
+.loginForm a:focus-visible,
+.loginForm button:focus-visible,
+.loginFooter a:focus-visible {
     outline: 2px solid #60a5fa;
     outline-offset: 2px;
 }

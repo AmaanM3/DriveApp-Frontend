@@ -1,14 +1,14 @@
 import { NavLink } from "react-router";
-import "./Sidebar.css";
+import styles from "./Sidebar.module.css";
 
 function Sidebar({ role = "student" }) {
     return (
-        <aside className="sidebar">
+        <aside className={styles.sidebar}>
             <h3>
                 {role === "instructor" ? "KØRELÆRER" : "ELEV"}
             </h3>
 
-            <nav className="sidebar-nav">
+            <nav className={styles.sidebarNav}>
                 {role === "instructor" ? (
                     <>
                         <NavLink to="/instructor/dashboard">
@@ -56,7 +56,7 @@ function Sidebar({ role = "student" }) {
                 )}
             </nav>
 
-            <NavLink className="sidebar-logout" to="/login">
+            <NavLink className={styles.sidebarLogout} to="/login">
                 Log ud
             </NavLink>
         </aside>

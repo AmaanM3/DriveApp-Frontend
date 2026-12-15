@@ -1,4 +1,4 @@
-import { Routes, Route, Link } from "react-router";
+import { Routes, Route } from "react-router";
 import Header from "./components/Header/Header";
 import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
@@ -14,35 +14,9 @@ import ManageBookings from "./pages/ManageBookings/ManageBookings";
 import ManageStudents from "./pages/ManageStudents/ManageStudents";
 import InstructorProfile from "./pages/InstructorProfile/InstructorProfile";
 
-function AuthHeader() {
-    return (
-        <header className="header">
-            <Link className="header-logo" to="/">
-                <h1>DriveApp</h1>
-                <p>Køreskole</p>
-            </Link>
-
-            <div className="header-content">
-                <div className="header-top">
-                    <span>Lær at køre sikkert</span>
-                    <span>Book online</span>
-                    <span>Hjælp til kørsel</span>
-                </div>
-
-                <nav className="header-nav">
-                    <div className="nav-left">
-                        <Link to="/">Forside</Link>
-                    </div>
-                </nav>
-            </div>
-        </header>
-    );
-}
-
 function App() {
     return (
         <Routes>
-
             <Route path="/" element={
                 <>
                     <Header />
@@ -52,14 +26,14 @@ function App() {
 
             <Route path="/login" element={
                 <>
-                    <AuthHeader />
+                    <Header simple />
                     <Login />
                 </>
             } />
 
             <Route path="/register" element={
                 <>
-                    <AuthHeader />
+                    <Header simple />
                     <Register />
                 </>
             } />
@@ -132,8 +106,7 @@ function App() {
                     <Header />
                     <InstructorProfile />
                 </>
-            } />    
-
+            } />
         </Routes>
     );
 }

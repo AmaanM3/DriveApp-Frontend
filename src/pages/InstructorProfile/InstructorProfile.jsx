@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./InstructorProfile.css";
+import styles from "./InstructorProfile.module.css";
 
 function InstructorProfile() {
     const [instructor, setInstructor] = useState(null);
@@ -9,29 +9,29 @@ function InstructorProfile() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className="instructor-profile">
+            <main className={styles.instructorProfile}>
                 <h1>Kørelærerprofil</h1>
                 <p>Dine kontooplysninger</p>
 
-                <div className="instructor-profile-card">
+                <div className={styles.instructorProfileCard}>
                     <h2>Personlige oplysninger</h2>
 
-                    <div className="instructor-profile-row">
+                    <div className={styles.instructorProfileRow}>
                         <span>Navn</span>
                         <span>{instructor?.name || "Ikke indlæst"}</span>
                     </div>
 
-                    <div className="instructor-profile-row">
+                    <div className={styles.instructorProfileRow}>
                         <span>E-mail</span>
                         <span>{instructor?.email || "Ikke indlæst"}</span>
                     </div>
 
-                    <div className="instructor-profile-row">
+                    <div className={styles.instructorProfileRow}>
                         <span>Rolle</span>
                         <span>Kørelærer</span>
                     </div>
 
-                    <div className="instructor-profile-row">
+                    <div className={styles.instructorProfileRow}>
                         <span>Konto-ID</span>
                         <span>{instructor?.id || "Ikke indlæst"}</span>
                     </div>

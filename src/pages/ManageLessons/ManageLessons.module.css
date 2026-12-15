@@ -1,4 +1,4 @@
-.manage-lessons {
+.manageLessons {
     flex: 1;
     min-width: 0;
     padding: 38px;
@@ -6,23 +6,23 @@
     color: white;
 }
 
-.manage-lessons h1 {
+.manageLessons h1 {
     font-size: 32px;
     margin: 0 0 8px;
 }
 
-.manage-lessons p {
+.manageLessons p {
     color: #b6bcc5;
     margin: 0 0 28px;
 }
 
-.lessons-header {
+.lessonsHeader {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
 }
 
-.manage-lessons button {
+.manageLessons button {
     background: #1565c0;
     color: white;
     border: none;
@@ -31,46 +31,46 @@
     cursor: pointer;
 }
 
-.manage-lessons button:hover {
+.manageLessons button:hover {
     background: #10479b;
 }
 
-.manage-lessons button:disabled {
+.manageLessons button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.lessons-table {
+.lessonsTable {
     background: #181f29;
     border: 1px solid #354558;
     min-height: 300px;
     overflow-x: auto;
 }
 
-.lessons-table table {
+.lessonsTable table {
     width: 100%;
     border-collapse: collapse;
 }
 
-.lessons-table th {
+.lessonsTable th {
     background: #222f40;
     color: #b6bcc5;
     text-align: left;
 }
 
-.lessons-table th,
-.lessons-table td {
+.lessonsTable th,
+.lessonsTable td {
     padding: 16px;
     border-bottom: 1px solid #354558;
 }
 
-.lessons-table td[colspan] {
+.lessonsTable td[colspan] {
     text-align: center;
     color: #b6bcc5;
     padding: 40px;
 }
 
-.lesson-form {
+.lessonForm {
     max-width: 550px;
     background: #181f29;
     border: 1px solid #354558;
@@ -80,17 +80,17 @@
     gap: 12px;
 }
 
-.lesson-form h2 {
+.lessonForm h2 {
     margin: 0 0 10px;
 }
 
-.lesson-form label {
+.lessonForm label {
     color: #b6bcc5;
     font-size: 14px;
 }
 
-.lesson-form input,
-.lesson-form select {
+.lessonForm input,
+.lessonForm select {
     background: #222f40;
     border: 1px solid #354558;
     color: white;
@@ -100,11 +100,11 @@
 }
 
 @media (max-width: 900px) {
-    .manage-lessons {
+    .manageLessons {
         padding: 20px;
     }
 
-    .lessons-header {
+    .lessonsHeader {
         flex-direction: column;
         gap: 16px;
         margin-bottom: 20px;

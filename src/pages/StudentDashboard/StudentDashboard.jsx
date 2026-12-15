@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import "./StudentDashboard.css";
+import styles from "./StudentDashboard.module.css";
 
 function StudentDashboard() {
     const [upcomingLessons, setUpcomingLessons] = useState([]);
@@ -11,22 +11,22 @@ function StudentDashboard() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className="student-dashboard">
+            <main className={styles.studentDashboard}>
                 <h1>Elevoversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
 
-                <div className="dashboard-stats">
-                    <div className="stat-card">
+                <div className={styles.dashboardStats}>
+                    <div className={styles.statCard}>
                         <h3>Kommende køretimer</h3>
                         <strong>{upcomingLessons.length}</strong>
                     </div>
 
-                    <div className="stat-card">
+                    <div className={styles.statCard}>
                         <h3>Mine bookinger</h3>
                         <strong>{bookings.length}</strong>
                     </div>
 
-                    <div className="stat-card">
+                    <div className={styles.statCard}>
                         <h3>Ledige køretimer</h3>
                         <strong>{availableLessons.length}</strong>
                     </div>
@@ -34,7 +34,7 @@ function StudentDashboard() {
 
                 <h2>Kommende køretimer</h2>
 
-                <div className="dashboard-table">
+                <div className={styles.dashboardTable}>
                     <table>
                         <thead>
                             <tr>
