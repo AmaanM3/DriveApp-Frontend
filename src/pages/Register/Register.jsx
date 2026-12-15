@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { registerStudent } from "../../api/api";
 import styles from "./Register.module.css";
 
 function Register() {
     const [message, setMessage] = useState("");
+    const navigate = useNavigate();
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
         const formData = new FormData(event.currentTarget);
@@ -17,7 +19,19 @@ function Register() {
             return;
         }
 
-        setMessage("Demoversion – dine oplysninger er ikke gemt.");
+        const student = {
+            name: formData.get("fullName"),
+            email: formData.get("email"),
+            phoneNumber: formData.get("phone"),
+            password: password
+        };
+
+        try {
+            await registerStudent(student);
+            navigate("/login");
+        } catch (error) {
+            setMessage(error.message);
+        }
     }
 
     return (
@@ -92,12 +106,18 @@ function Register() {
                         required
                     />
 
-                    <button className={styles.registerSubmit} type="submit">
+                    <button
+                        className={styles.registerSubmit}
+                        type="submit"
+                    >
                         Opret en konto
                     </button>
 
                     {message && (
-                        <p className={styles.registerMessage} role="status">
+                        <p
+                            className={styles.registerMessage}
+                            role="status"
+                        >
                             {message}
                         </p>
                     )}

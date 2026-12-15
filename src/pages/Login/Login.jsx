@@ -1,14 +1,31 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { login } from "../../api/api";
 import styles from "./Login.module.css";
 
 function Login() {
     const [role, setRole] = useState("student");
     const [message, setMessage] = useState("");
+    const navigate = useNavigate();
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
-        setMessage("Demoversion – login er ikke tilsluttet endnu.");
+
+        const formData = new FormData(event.currentTarget);
+        const email = formData.get("email");
+        const password = formData.get("password");
+
+        try {
+            await login(email, password, role);
+
+            if (role === "student") {
+                navigate("/student/dashboard");
+            } else {
+                navigate("/instructor/dashboard");
+            }
+        } catch (error) {
+            setMessage(error.message);
+        }
     }
 
     return (
