@@ -1,7 +1,22 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { logout } from "../../api/api";
 import styles from "./Header.module.css";
 
 function Header({ simple = false }) {
+    const navigate = useNavigate();
+
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    const dashboard = role === "instructor"
+        ? "/instructor/dashboard"
+        : "/student/dashboard";
+
+    function handleLogout() {
+        logout();
+        navigate("/login");
+    }
+
     return (
         <header className={styles.header}>
             <NavLink to="/" className={styles.headerLogo}>
@@ -21,7 +36,7 @@ function Header({ simple = false }) {
                         <NavLink to="/">Forside</NavLink>
 
                         {!simple && (
-                            <NavLink to="/login">
+                            <NavLink to={token ? dashboard : "/login"}>
                                 Køretimer
                             </NavLink>
                         )}
@@ -29,16 +44,34 @@ function Header({ simple = false }) {
 
                     {!simple && (
                         <div className={styles.navRight}>
-                            <NavLink to="/login">
-                                Log ind
-                            </NavLink>
+                            {token ? (
+                                <>
+                                    <NavLink to={dashboard}>
+                                        Dashboard
+                                    </NavLink>
 
-                            <NavLink
-                                to="/register"
-                                className={styles.registerButton}
-                            >
-                                Opret bruger
-                            </NavLink>
+                                    <NavLink
+                                        to="/login"
+                                        onClick={handleLogout}
+                                        className={styles.registerButton}
+                                    >
+                                        Log ud
+                                    </NavLink>
+                                </>
+                            ) : (
+                                <>
+                                    <NavLink to="/login">
+                                        Log ind
+                                    </NavLink>
+
+                                    <NavLink
+                                        to="/register"
+                                        className={styles.registerButton}
+                                    >
+                                        Opret bruger
+                                    </NavLink>
+                                </>
+                            )}
                         </div>
                     )}
                 </nav>

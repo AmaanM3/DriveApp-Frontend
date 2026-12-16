@@ -1,10 +1,41 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+    getAvailableLessons,
+    createBooking,
+    getUserId
+} from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./AvailableLessons.module.css";
 
 function AvailableLessons() {
     const [lessons, setLessons] = useState([]);
     const [selectedLesson, setSelectedLesson] = useState(null);
+
+    useEffect(() => {
+        getAvailableLessons()
+            .then(data => setLessons(data))
+            .catch(error => console.log(error));
+    }, []);
+
+    async function handleBooking() {
+        try {
+            await createBooking({
+                bookingTime: new Date().toISOString().slice(0, 19),
+                studentId: getUserId(),
+                lessonId: selectedLesson.id
+            });
+
+            setLessons(lessons.filter(
+                lesson => lesson.id !== selectedLesson.id
+            ));
+
+            setSelectedLesson(null);
+
+            alert("Booking gennemført!");
+        } catch (error) {
+            alert(error.message);
+        }
+    }
 
     return (
         <div className="student-layout">
@@ -127,13 +158,13 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Elev</span>
-                                <strong>Ikke indlæst</strong>
+                                <strong>#{getUserId()}</strong>
                             </div>
 
                             <div className={styles.bookingActions}>
                                 <button
                                     className={styles.confirmBooking}
-                                    disabled
+                                    onClick={handleBooking}
                                 >
                                     Bekræft booking
                                 </button>

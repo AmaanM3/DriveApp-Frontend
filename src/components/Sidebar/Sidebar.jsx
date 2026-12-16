@@ -1,7 +1,15 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { logout } from "../../api/api";
 import styles from "./Sidebar.module.css";
 
 function Sidebar({ role = "student" }) {
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        logout();
+        navigate("/login");
+    }
+
     return (
         <aside className={styles.sidebar}>
             <h3>
@@ -56,7 +64,11 @@ function Sidebar({ role = "student" }) {
                 )}
             </nav>
 
-            <NavLink className={styles.sidebarLogout} to="/login">
+            <NavLink
+                className={styles.sidebarLogout}
+                to="/login"
+                onClick={handleLogout}
+            >
                 Log ud
             </NavLink>
         </aside>
