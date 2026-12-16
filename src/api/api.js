@@ -1,4 +1,4 @@
-const BASE_URL = "https://driveapp.website/api";
+const BASE_URL = "/api";
 
 export async function getHealth() {
     const response = await fetch(`${BASE_URL}/health`);
@@ -185,6 +185,22 @@ export async function getBookings() {
 
     if (!response.ok) {
         throw new Error("Kunne ikke hente bookinger");
+    }
+
+    return response.json();
+}
+
+export async function getMyBookings() {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/bookings/me`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente dine bookinger");
     }
 
     return response.json();

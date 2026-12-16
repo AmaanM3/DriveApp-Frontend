@@ -1,4 +1,6 @@
+
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router";
 import {
     getLessons,
     createLesson,
@@ -14,6 +16,8 @@ function ManageLessons() {
     const [view, setView] = useState("list");
     const [message, setMessage] = useState("");
 
+    const location = useLocation();
+
     const [formData, setFormData] = useState({
         lessonType: "",
         lessonTime: "",
@@ -23,9 +27,67 @@ function ManageLessons() {
 
     useEffect(() => {
         getLessons()
-            .then(data => setLessons(data))
+            .then(data => {
+                setLessons(data);
+
+                const lessonId = location.state?.lessonId;
+
+                if (lessonId != null) {
+                    const selectedLesson = data.find(
+                        lesson => lesson.id === lessonId
+                    );
+
+                    if (selectedLesson) {
+                        setFormData({
+                            ...selectedLesson,
+                            lessonTime: formatInputDate(
+                                selectedLesson.lessonTime
+                            )
+                        });
+
+                        setView("edit");
+                    } else {
+                        setView("list");
+                        setMessage("Køretimen blev ikke fundet");
+                    }
+                } else {
+                    setView("list");
+                }
+            })
             .catch(error => setMessage(error.message));
-    }, []);
+    }, [location.state]);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date, durationMinutes) {
+        const startTime = getDateTime(date);
+        const endTime = getDateTime(date);
+
+        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+
+        const options = {
+            hour: "2-digit",
+            minute: "2-digit"
+        };
+
+        return startTime.toLocaleTimeString("da-DK", options)
+            + " - "
+            + endTime.toLocaleTimeString("da-DK", options);
+    }
+
+    function formatInputDate(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    }
 
     function handleChange(e) {
         setFormData({
@@ -47,7 +109,11 @@ function ManageLessons() {
     }
 
     function editLesson(lesson) {
-        setFormData(lesson);
+        setFormData({
+            ...lesson,
+            lessonTime: formatInputDate(lesson.lessonTime)
+        });
+
         setMessage("");
         setView("edit");
     }
@@ -134,7 +200,8 @@ function ManageLessons() {
                                 <thead>
                                     <tr>
                                         <th>ID</th>
-                                        <th>Dato og tid</th>
+                                        <th>Dato</th>
+                                        <th>Tidspunkt</th>
                                         <th>Type</th>
                                         <th>Varighed</th>
                                         <th>Kørelærer</th>
@@ -148,8 +215,14 @@ function ManageLessons() {
                                             <td>{lesson.id}</td>
 
                                             <td>
-                                                {new Date(lesson.lessonTime)
-                                                    .toLocaleString("da-DK")}
+                                                {formatDate(lesson.lessonTime)}
+                                            </td>
+
+                                            <td>
+                                                {formatTime(
+                                                    lesson.lessonTime,
+                                                    lesson.durationMinutes
+                                                )}
                                             </td>
 
                                             <td>
@@ -162,7 +235,9 @@ function ManageLessons() {
                                                 {lesson.durationMinutes} min.
                                             </td>
 
-                                            <td>{lesson.instructorId}</td>
+                                            <td>
+                                                {lesson.instructorName || lesson.instructorId}
+                                            </td>
 
                                             <td>
                                                 <button
@@ -176,7 +251,7 @@ function ManageLessons() {
 
                                     {lessons.length === 0 && (
                                         <tr>
-                                            <td colSpan={6}>
+                                            <td colSpan={7}>
                                                 Ingen køretimer indlæst
                                             </td>
                                         </tr>

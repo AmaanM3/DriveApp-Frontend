@@ -10,14 +10,38 @@ import styles from "./AvailableLessons.module.css";
 function AvailableLessons() {
     const [lessons, setLessons] = useState([]);
     const [selectedLesson, setSelectedLesson] = useState(null);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         getAvailableLessons()
             .then(data => setLessons(data))
-            .catch(error => console.log(error));
+            .catch(error => setError(error.message))
+            .finally(() => setLoading(false));
     }, []);
 
+    function formatDate(date) {
+        const [year, month, day] = date;
+
+        return new Date(year, month - 1, day)
+            .toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute)
+            .toLocaleTimeString("da-DK", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+    }
+
     async function handleBooking() {
+        setMessage("");
+        setError("");
+
         try {
             await createBooking({
                 bookingTime: new Date().toISOString().slice(0, 19),
@@ -25,15 +49,14 @@ function AvailableLessons() {
                 lessonId: selectedLesson.id
             });
 
-            setLessons(lessons.filter(
+            setLessons(previous => previous.filter(
                 lesson => lesson.id !== selectedLesson.id
             ));
 
             setSelectedLesson(null);
-
-            alert("Booking gennemført!");
+            setMessage("Booking gennemført!");
         } catch (error) {
-            alert(error.message);
+            setError(error.message);
         }
     }
 
@@ -42,6 +65,9 @@ function AvailableLessons() {
             <Sidebar />
 
             <main className={styles.availableLessons}>
+                {message && <p>{message}</p>}
+                {error && <p>{error}</p>}
+
                 {!selectedLesson ? (
                     <>
                         <h1>Ledige køretimer</h1>
@@ -61,21 +87,24 @@ function AvailableLessons() {
                                 </thead>
 
                                 <tbody>
+                                    {loading && (
+                                        <tr>
+                                            <td colSpan={6}>
+                                                Henter køretimer...
+                                            </td>
+                                        </tr>
+                                    )}
+
                                     {lessons.map(lesson => (
                                         <tr key={lesson.id}>
                                             <td>#{lesson.id}</td>
 
                                             <td>
-                                                {new Date(lesson.lessonTime)
-                                                    .toLocaleDateString("da-DK")}
+                                                {formatDate(lesson.lessonTime)}
                                             </td>
 
                                             <td>
-                                                {new Date(lesson.lessonTime)
-                                                    .toLocaleTimeString("da-DK", {
-                                                        hour: "2-digit",
-                                                        minute: "2-digit"
-                                                    })}
+                                                {formatTime(lesson.lessonTime)}
                                             </td>
 
                                             <td>
@@ -84,12 +113,18 @@ function AvailableLessons() {
                                                     : "Teori"}
                                             </td>
 
-                                            <td>{lesson.instructorId}</td>
+                                            <td>
+                                                {lesson.instructorName || "Ikke tildelt"}
+                                            </td>
 
                                             <td>
                                                 <button
                                                     className={styles.bookButton}
-                                                    onClick={() => setSelectedLesson(lesson)}
+                                                    onClick={() => {
+                                                        setSelectedLesson(lesson);
+                                                        setMessage("");
+                                                        setError("");
+                                                    }}
                                                 >
                                                     Book
                                                 </button>
@@ -97,7 +132,7 @@ function AvailableLessons() {
                                         </tr>
                                     ))}
 
-                                    {lessons.length === 0 && (
+                                    {!loading && lessons.length === 0 && !error && (
                                         <tr>
                                             <td colSpan={6}>
                                                 Ingen køretimer pt.
@@ -128,19 +163,14 @@ function AvailableLessons() {
                             <div className={styles.bookingDetail}>
                                 <span>Dato</span>
                                 <strong>
-                                    {new Date(selectedLesson.lessonTime)
-                                        .toLocaleDateString("da-DK")}
+                                    {formatDate(selectedLesson.lessonTime)}
                                 </strong>
                             </div>
 
                             <div className={styles.bookingDetail}>
                                 <span>Tid</span>
                                 <strong>
-                                    {new Date(selectedLesson.lessonTime)
-                                        .toLocaleTimeString("da-DK", {
-                                            hour: "2-digit",
-                                            minute: "2-digit"
-                                        })}
+                                    {formatTime(selectedLesson.lessonTime)}
                                 </strong>
                             </div>
 
@@ -153,7 +183,9 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Kørelærer</span>
-                                <strong>{selectedLesson.instructorId}</strong>
+                                <strong>
+                                    {selectedLesson.instructorName || "Ikke tildelt"}
+                                </strong>
                             </div>
 
                             <div className={styles.bookingDetail}>
@@ -171,7 +203,10 @@ function AvailableLessons() {
 
                                 <button
                                     className={styles.cancelBooking}
-                                    onClick={() => setSelectedLesson(null)}
+                                    onClick={() => {
+                                        setSelectedLesson(null);
+                                        setError("");
+                                    }}
                                 >
                                     Tilbage
                                 </button>

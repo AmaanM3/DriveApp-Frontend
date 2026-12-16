@@ -1,17 +1,68 @@
 import { useState, useEffect } from "react";
-import { getAvailableLessons } from "../../api/api";
+import {
+    getAvailableLessons,
+    getMyBookings
+} from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./StudentDashboard.module.css";
 
 function StudentDashboard() {
     const [availableLessons, setAvailableLessons] = useState([]);
-    const [message, setMessage] = useState("");
+    const [bookings, setBookings] = useState([]);
+    const [bookingError, setBookingError] = useState("");
+    const [lessonError, setLessonError] = useState("");
+    const [loadingBookings, setLoadingBookings] = useState(true);
+    const [loadingLessons, setLoadingLessons] = useState(true);
 
     useEffect(() => {
         getAvailableLessons()
             .then(data => setAvailableLessons(data))
-            .catch(error => setMessage(error.message));
+            .catch(error => setLessonError(error.message))
+            .finally(() => setLoadingLessons(false));
+
+        getMyBookings()
+            .then(data => setBookings(data))
+            .catch(error => setBookingError(error.message))
+            .finally(() => setLoadingBookings(false));
     }, []);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date, durationMinutes) {
+        const startTime = getDateTime(date);
+        const endTime = getDateTime(date);
+
+        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+
+        const options = {
+            hour: "2-digit",
+            minute: "2-digit"
+        };
+
+        return startTime.toLocaleTimeString("da-DK", options)
+            + " - "
+            + endTime.toLocaleTimeString("da-DK", options);
+    }
+
+    const now = new Date();
+
+    const upcomingLessons = bookings
+        .filter(booking => getDateTime(booking.lessonTime) > now)
+        .sort((a, b) =>
+            getDateTime(a.lessonTime) - getDateTime(b.lessonTime)
+        );
+
+    const futureAvailableLessons = availableLessons.filter(
+        lesson => getDateTime(lesson.lessonTime) > now
+    );
 
     return (
         <div className="student-layout">
@@ -21,22 +72,41 @@ function StudentDashboard() {
                 <h1>Elevoversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
 
-                {message && <p>{message}</p>}
+                {bookingError && <p>{bookingError}</p>}
+                {lessonError && <p>{lessonError}</p>}
 
                 <div className={styles.dashboardStats}>
                     <div className={styles.statCard}>
                         <h3>Kommende køretimer</h3>
-                        <strong>Ikke tilgængelig</strong>
+                        <strong>
+                            {loadingBookings
+                                ? "..."
+                                : bookingError
+                                    ? "-"
+                                    : upcomingLessons.length}
+                        </strong>
                     </div>
 
                     <div className={styles.statCard}>
                         <h3>Mine bookinger</h3>
-                        <strong>Ikke tilgængelig</strong>
+                        <strong>
+                            {loadingBookings
+                                ? "..."
+                                : bookingError
+                                    ? "-"
+                                    : bookings.length}
+                        </strong>
                     </div>
 
                     <div className={styles.statCard}>
                         <h3>Ledige køretimer</h3>
-                        <strong>{availableLessons.length}</strong>
+                        <strong>
+                            {loadingLessons
+                                ? "..."
+                                : lessonError
+                                    ? "-"
+                                    : futureAvailableLessons.length}
+                        </strong>
                     </div>
                 </div>
 
@@ -54,11 +124,48 @@ function StudentDashboard() {
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td colSpan={4}>
-                                    Kommende køretimer er ikke tilgængelige endnu
-                                </td>
-                            </tr>
+                            {loadingBookings && (
+                                <tr>
+                                    <td colSpan={4}>
+                                        Henter køretimer...
+                                    </td>
+                                </tr>
+                            )}
+
+                            {upcomingLessons.map(booking => (
+                                <tr key={booking.id}>
+                                    <td>
+                                        {formatDate(booking.lessonTime)}
+                                    </td>
+
+                                    <td>
+                                        {formatTime(
+                                            booking.lessonTime,
+                                            booking.durationMinutes
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        {booking.lessonType === "PRACTICAL"
+                                            ? "Praktisk"
+                                            : "Teori"}
+                                    </td>
+
+                                    <td>
+                                        {booking.instructorName || "Ikke tildelt"}
+                                    </td>
+                                </tr>
+                            ))}
+
+                            {!loadingBookings &&
+                                !bookingError &&
+                                upcomingLessons.length === 0 && (
+                                    <tr>
+                                        <td colSpan={4}>
+                                            Du har ingen kommende køretimer
+                                        </td>
+                                    </tr>
+                                )}
                         </tbody>
                     </table>
                 </div>
