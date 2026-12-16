@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { getBookings, deleteBooking } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -13,6 +14,39 @@ function ManageBookings() {
             .then(data => setBookings(data))
             .catch(error => setMessage(error.message));
     }, []);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date, durationMinutes) {
+        const startTime = getDateTime(date);
+        const endTime = getDateTime(date);
+
+        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+
+        const options = {
+            hour: "2-digit",
+            minute: "2-digit"
+        };
+
+        return startTime.toLocaleTimeString("da-DK", options)
+            + " - "
+            + endTime.toLocaleTimeString("da-DK", options);
+    }
+
+    function formatBookingTime(date) {
+        return getDateTime(date).toLocaleTimeString("da-DK", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
 
     async function handleCancel() {
         if (!window.confirm("Vil du annullere denne booking?")) {
@@ -51,7 +85,10 @@ function ManageBookings() {
                                     <tr>
                                         <th>Booking</th>
                                         <th>Elev</th>
-                                        <th>Køretime</th>
+                                        <th>Dato</th>
+                                        <th>Tidspunkt</th>
+                                        <th>Type</th>
+                                        <th>Kørelærer</th>
                                         <th>Bookingdato</th>
                                         <th>Handling</th>
                                     </tr>
@@ -61,12 +98,34 @@ function ManageBookings() {
                                     {bookings.map(booking => (
                                         <tr key={booking.id}>
                                             <td>#{booking.id}</td>
-                                            <td>{booking.studentId}</td>
-                                            <td>{booking.lessonId}</td>
 
                                             <td>
-                                                {new Date(booking.bookingTime)
-                                                    .toLocaleDateString("da-DK")}
+                                                {booking.studentName || booking.studentId}
+                                            </td>
+
+                                            <td>
+                                                {formatDate(booking.lessonTime)}
+                                            </td>
+
+                                            <td>
+                                                {formatTime(
+                                                    booking.lessonTime,
+                                                    booking.durationMinutes
+                                                )}
+                                            </td>
+
+                                            <td>
+                                                {booking.lessonType === "PRACTICAL"
+                                                    ? "Praktisk"
+                                                    : "Teori"}
+                                            </td>
+
+                                            <td>
+                                                {booking.instructorName || "Ikke tildelt"}
+                                            </td>
+
+                                            <td>
+                                                {formatDate(booking.bookingTime)}
                                             </td>
 
                                             <td>
@@ -81,7 +140,7 @@ function ManageBookings() {
 
                                     {bookings.length === 0 && (
                                         <tr>
-                                            <td colSpan={5}>
+                                            <td colSpan={8}>
                                                 Ingen bookinger indlæst
                                             </td>
                                         </tr>
@@ -93,34 +152,79 @@ function ManageBookings() {
                 ) : (
                     <>
                         <h1>Bookingdetaljer</h1>
-                        <p>Administrer dit køreforløb</p>
+                        <p>Se oplysninger om den bookede køretime</p>
 
                         <div className={styles.bookingDetails}>
                             <h2>Booking #{selectedBooking.id}</h2>
 
                             <div className={styles.bookingRow}>
                                 <span>Elev</span>
+                                <span>
+                                    {selectedBooking.studentName || selectedBooking.studentId}
+                                </span>
+                            </div>
+
+                            <div className={styles.bookingRow}>
+                                <span>Elev-ID</span>
                                 <span>{selectedBooking.studentId}</span>
                             </div>
 
                             <div className={styles.bookingRow}>
-                                <span>Køretime</span>
+                                <span>Køretime-ID</span>
                                 <span>{selectedBooking.lessonId}</span>
+                            </div>
+
+                            <div className={styles.bookingRow}>
+                                <span>Kørelærer</span>
+                                <span>
+                                    {selectedBooking.instructorName || "Ikke tildelt"}
+                                </span>
+                            </div>
+
+                            <div className={styles.bookingRow}>
+                                <span>Dato</span>
+                                <span>
+                                    {formatDate(selectedBooking.lessonTime)}
+                                </span>
+                            </div>
+
+                            <div className={styles.bookingRow}>
+                                <span>Tidspunkt</span>
+                                <span>
+                                    {formatTime(
+                                        selectedBooking.lessonTime,
+                                        selectedBooking.durationMinutes
+                                    )}
+                                </span>
+                            </div>
+
+                            <div className={styles.bookingRow}>
+                                <span>Type</span>
+                                <span>
+                                    {selectedBooking.lessonType === "PRACTICAL"
+                                        ? "Praktisk"
+                                        : "Teori"}
+                                </span>
+                            </div>
+
+                            <div className={styles.bookingRow}>
+                                <span>Varighed</span>
+                                <span>
+                                    {selectedBooking.durationMinutes} min.
+                                </span>
                             </div>
 
                             <div className={styles.bookingRow}>
                                 <span>Bookingdato</span>
                                 <span>
-                                    {new Date(selectedBooking.bookingTime)
-                                        .toLocaleDateString("da-DK")}
+                                    {formatDate(selectedBooking.bookingTime)}
                                 </span>
                             </div>
 
                             <div className={styles.bookingRow}>
                                 <span>Bookingtidspunkt</span>
                                 <span>
-                                    {new Date(selectedBooking.bookingTime)
-                                        .toLocaleTimeString("da-DK")}
+                                    {formatBookingTime(selectedBooking.bookingTime)}
                                 </span>
                             </div>
 
