@@ -1,9 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getInstructor, getUserId } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./InstructorProfile.module.css";
 
 function InstructorProfile() {
     const [instructor, setInstructor] = useState(null);
+    const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        getInstructor(getUserId())
+            .then(data => setInstructor(data))
+            .catch(error => setMessage(error.message));
+    }, []);
 
     return (
         <div className="student-layout">
@@ -13,17 +21,23 @@ function InstructorProfile() {
                 <h1>Kørelærerprofil</h1>
                 <p>Dine kontooplysninger</p>
 
+                {message && <p>{message}</p>}
+
                 <div className={styles.instructorProfileCard}>
                     <h2>Personlige oplysninger</h2>
 
                     <div className={styles.instructorProfileRow}>
                         <span>Navn</span>
-                        <span>{instructor?.name || "Ikke indlæst"}</span>
+                        <span>
+                            {instructor?.name || "Ikke indlæst"}
+                        </span>
                     </div>
 
                     <div className={styles.instructorProfileRow}>
                         <span>E-mail</span>
-                        <span>{instructor?.email || "Ikke indlæst"}</span>
+                        <span>
+                            {instructor?.email || "Ikke indlæst"}
+                        </span>
                     </div>
 
                     <div className={styles.instructorProfileRow}>
@@ -33,7 +47,9 @@ function InstructorProfile() {
 
                     <div className={styles.instructorProfileRow}>
                         <span>Konto-ID</span>
-                        <span>{instructor?.id || "Ikke indlæst"}</span>
+                        <span>
+                            {instructor?.id || "Ikke indlæst"}
+                        </span>
                     </div>
                 </div>
             </main>

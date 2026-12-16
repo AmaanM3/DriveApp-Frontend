@@ -104,3 +104,189 @@ export function getUserId() {
 
     return Number(payload.sub);
 }
+
+export async function getLessons() {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/lessons`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente køretimer");
+    }
+
+    return response.json();
+}
+
+export async function createLesson(lesson) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/lessons`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(lesson)
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke oprette køretime");
+    }
+
+    return response.json();
+}
+
+export async function updateLesson(id, lesson) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/lessons/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(lesson)
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke opdatere køretime");
+    }
+
+    return response.json();
+}
+
+export async function deleteLesson(id) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/lessons/${id}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke slette køretime");
+    }
+}
+
+export async function getBookings() {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/bookings`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente bookinger");
+    }
+
+    return response.json();
+}
+
+export async function deleteBooking(id) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/bookings/${id}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke annullere booking");
+    }
+}
+
+export async function getStudents() {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/students`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente elever");
+    }
+
+    return response.json();
+}
+
+export async function getStudent(id) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/students/${id}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente elevprofil");
+    }
+
+    return response.json();
+}
+
+export async function updateStudent(id, student) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/students/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(student)
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke opdatere elevprofil");
+    }
+
+    return response.json();
+}
+
+export async function getInstructor(id) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/instructors/${id}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente kørelærerprofil");
+    }
+
+    return response.json();
+}
+
+export async function askAi(question) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${BASE_URL}/ai/driving-advice`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ question })
+    });
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke få svar fra AI-assistenten");
+    }
+
+    return response.json();
+}

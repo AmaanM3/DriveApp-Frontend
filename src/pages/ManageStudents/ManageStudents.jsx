@@ -1,16 +1,26 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getStudents } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./ManageStudents.module.css";
 
 function ManageStudents() {
     const [students, setStudents] = useState([]);
     const [selectedStudent, setSelectedStudent] = useState(null);
+    const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        getStudents()
+            .then(data => setStudents(data))
+            .catch(error => setMessage(error.message));
+    }, []);
 
     return (
         <div className="student-layout">
             <Sidebar role="instructor" />
 
             <main className={styles.manageStudents}>
+                {message && <p>{message}</p>}
+
                 {!selectedStudent ? (
                     <>
                         <h1>Administrer elever</h1>

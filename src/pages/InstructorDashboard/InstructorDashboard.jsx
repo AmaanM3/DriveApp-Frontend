@@ -1,4 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+import {
+    getStudents,
+    getLessons,
+    getBookings
+} from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./InstructorDashboard.module.css";
 
@@ -6,6 +12,27 @@ function InstructorDashboard() {
     const [students, setStudents] = useState([]);
     const [lessons, setLessons] = useState([]);
     const [bookings, setBookings] = useState([]);
+    const [message, setMessage] = useState("");
+
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        getStudents()
+            .then(data => setStudents(data))
+            .catch(error => setMessage(error.message));
+
+        getLessons()
+            .then(data => setLessons(data))
+            .catch(error => setMessage(error.message));
+
+        getBookings()
+            .then(data => setBookings(data))
+            .catch(error => setMessage(error.message));
+    }, []);
+
+    const upcomingLessons = lessons.filter(
+        lesson => new Date(lesson.lessonTime) > new Date()
+    );
 
     return (
         <div className="student-layout">
@@ -14,6 +41,8 @@ function InstructorDashboard() {
             <main className={styles.instructorDashboard}>
                 <h1>Kørelæreroversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
+
+                {message && <p>{message}</p>}
 
                 <div className={styles.instructorStats}>
                     <div className={styles.instructorStatCard}>
@@ -49,17 +78,17 @@ function InstructorDashboard() {
                         </thead>
 
                         <tbody>
-                            {lessons.length === 0 ? (
+                            {upcomingLessons.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={5}
                                         className={styles.instructorEmpty}
                                     >
-                                        Ingen køretimer indlæst
+                                        Ingen kommende køretimer
                                     </td>
                                 </tr>
                             ) : (
-                                lessons.map(lesson => (
+                                upcomingLessons.map(lesson => (
                                     <tr key={lesson.id}>
                                         <td>
                                             {new Date(
@@ -87,7 +116,9 @@ function InstructorDashboard() {
                                         <td>
                                             <button
                                                 className={styles.instructorButton}
-                                                disabled
+                                                onClick={() =>
+                                                    navigate("/instructor/lessons")
+                                                }
                                             >
                                                 Se
                                             </button>

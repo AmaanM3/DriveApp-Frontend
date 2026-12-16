@@ -1,16 +1,45 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getBookings, deleteBooking } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./ManageBookings.module.css";
 
 function ManageBookings() {
     const [bookings, setBookings] = useState([]);
     const [selectedBooking, setSelectedBooking] = useState(null);
+    const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        getBookings()
+            .then(data => setBookings(data))
+            .catch(error => setMessage(error.message));
+    }, []);
+
+    async function handleCancel() {
+        if (!window.confirm("Vil du annullere denne booking?")) {
+            return;
+        }
+
+        try {
+            await deleteBooking(selectedBooking.id);
+
+            setBookings(previous => previous.filter(
+                booking => booking.id !== selectedBooking.id
+            ));
+
+            setSelectedBooking(null);
+            setMessage("Booking annulleret");
+        } catch (error) {
+            setMessage(error.message);
+        }
+    }
 
     return (
         <div className="student-layout">
             <Sidebar role="instructor" />
 
             <main className={styles.manageBookings}>
+                {message && <p>{message}</p>}
+
                 {!selectedBooking ? (
                     <>
                         <h1>Administrer bookinger</h1>
@@ -96,7 +125,7 @@ function ManageBookings() {
                             </div>
 
                             <div className={styles.bookingButtons}>
-                                <button disabled>
+                                <button onClick={handleCancel}>
                                     Annuller booking
                                 </button>
 

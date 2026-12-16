@@ -1,26 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+    getStudent,
+    updateStudent,
+    getUserId
+} from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./StudentProfile.module.css";
 
 function StudentProfile() {
     const [student, setStudent] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
+    const [message, setMessage] = useState("");
 
     const [formData, setFormData] = useState({
         name: "",
         email: "",
-        phoneNumber: "",
-        password: ""
+        phoneNumber: ""
     });
+
+    useEffect(() => {
+        getStudent(getUserId())
+            .then(data => setStudent(data))
+            .catch(error => setMessage(error.message));
+    }, []);
 
     function handleEdit() {
         setFormData({
             name: student?.name || "",
             email: student?.email || "",
-            phoneNumber: student?.phoneNumber || "",
-            password: ""
+            phoneNumber: student?.phoneNumber || ""
         });
 
+        setMessage("");
         setIsEditing(true);
     }
 
@@ -31,11 +42,30 @@ function StudentProfile() {
         });
     }
 
+    async function handleSubmit(event) {
+        event.preventDefault();
+
+        try {
+            const updatedStudent = await updateStudent(
+                getUserId(),
+                formData
+            );
+
+            setStudent(updatedStudent);
+            setIsEditing(false);
+            setMessage("Profil opdateret");
+        } catch (error) {
+            setMessage(error.message);
+        }
+    }
+
     return (
         <div className="student-layout">
             <Sidebar />
 
             <main className={styles.studentProfile}>
+                {message && <p>{message}</p>}
+
                 {!isEditing ? (
                     <>
                         <h1>Elevprofil</h1>
@@ -85,6 +115,7 @@ function StudentProfile() {
                                 <button
                                     className={styles.profileButton}
                                     onClick={handleEdit}
+                                    disabled={!student}
                                 >
                                     Rediger profil
                                 </button>
@@ -108,7 +139,7 @@ function StudentProfile() {
 
                             <form
                                 className={styles.profileForm}
-                                onSubmit={event => event.preventDefault()}
+                                onSubmit={handleSubmit}
                             >
                                 <label htmlFor="profile-name">
                                     Fulde navn
@@ -156,16 +187,13 @@ function StudentProfile() {
                                 <input
                                     id="profile-password"
                                     type="password"
-                                    name="password"
-                                    value={formData.password}
-                                    onChange={handleChange}
-                                    autoComplete="new-password"
+                                    placeholder="Ikke tilgængelig"
+                                    disabled
                                 />
 
                                 <button
                                     className={styles.profileButton}
                                     type="submit"
-                                    disabled
                                 >
                                     Gem ændringer
                                 </button>
