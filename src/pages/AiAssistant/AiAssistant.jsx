@@ -1,27 +1,54 @@
 import { useState } from "react";
+import { askAi } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./AiAssistant.module.css";
 
 function AiAssistant() {
     const [question, setQuestion] = useState("");
     const [messages, setMessages] = useState([]);
+    const [loading, setLoading] = useState(false);
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        if (!question.trim()) {
+        if (!question.trim() || loading) {
             return;
         }
 
-        setMessages([
-            ...messages,
+        const currentQuestion = question;
+
+        setMessages(previous => [
+            ...previous,
             {
                 role: "student",
-                text: question
+                text: currentQuestion
             }
         ]);
 
         setQuestion("");
+        setLoading(true);
+
+        try {
+            const data = await askAi(currentQuestion);
+
+            setMessages(previous => [
+                ...previous,
+                {
+                    role: "assistant",
+                    text: data.answer
+                }
+            ]);
+        } catch (error) {
+            setMessages(previous => [
+                ...previous,
+                {
+                    role: "assistant",
+                    text: error.message
+                }
+            ]);
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -50,6 +77,10 @@ function AiAssistant() {
                                 {message.text}
                             </div>
                         ))}
+
+                        {loading && (
+                            <p>AI-assistenten tænker...</p>
+                        )}
                     </div>
 
                     <form
@@ -66,9 +97,9 @@ function AiAssistant() {
 
                         <button
                             type="submit"
-                            disabled={!question.trim()}
+                            disabled={!question.trim() || loading}
                         >
-                            Send
+                            {loading ? "Venter..." : "Send"}
                         </button>
                     </form>
                 </section>

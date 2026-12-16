@@ -1,11 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getAvailableLessons } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./StudentDashboard.module.css";
 
 function StudentDashboard() {
-    const [upcomingLessons, setUpcomingLessons] = useState([]);
-    const [bookings, setBookings] = useState([]);
     const [availableLessons, setAvailableLessons] = useState([]);
+    const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        getAvailableLessons()
+            .then(data => setAvailableLessons(data))
+            .catch(error => setMessage(error.message));
+    }, []);
 
     return (
         <div className="student-layout">
@@ -15,15 +21,17 @@ function StudentDashboard() {
                 <h1>Elevoversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
 
+                {message && <p>{message}</p>}
+
                 <div className={styles.dashboardStats}>
                     <div className={styles.statCard}>
                         <h3>Kommende køretimer</h3>
-                        <strong>{upcomingLessons.length}</strong>
+                        <strong>Ikke tilgængelig</strong>
                     </div>
 
                     <div className={styles.statCard}>
                         <h3>Mine bookinger</h3>
-                        <strong>{bookings.length}</strong>
+                        <strong>Ikke tilgængelig</strong>
                     </div>
 
                     <div className={styles.statCard}>
@@ -46,22 +54,11 @@ function StudentDashboard() {
                         </thead>
 
                         <tbody>
-                            {upcomingLessons.map(lesson => (
-                                <tr key={lesson.id}>
-                                    <td>{lesson.date}</td>
-                                    <td>{lesson.time}</td>
-                                    <td>{lesson.type}</td>
-                                    <td>{lesson.instructor}</td>
-                                </tr>
-                            ))}
-
-                            {upcomingLessons.length === 0 && (
-                                <tr>
-                                    <td colSpan={4}>
-                                        Ingen kommende køretimer
-                                    </td>
-                                </tr>
-                            )}
+                            <tr>
+                                <td colSpan={4}>
+                                    Kommende køretimer er ikke tilgængelige endnu
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
