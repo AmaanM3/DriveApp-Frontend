@@ -1,6 +1,6 @@
 .home {
-    background-color: #171c22;
-    color: white;
+    background-color: var(--color-background);
+    color: var(--color-text);
 }
 
 .benefits {
@@ -47,4 +47,34 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .benefits {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 25px 30px;
+    }
+
+    .featureGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .features {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .benefits {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .featureGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .features {
+        padding: 25px 20px;
+    }
 }

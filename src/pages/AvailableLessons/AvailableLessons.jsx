@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import {
     getAvailableLessons,
     createBooking,
@@ -13,6 +14,17 @@ function AvailableLessons() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const [booking, setBooking] = useState(false);
+    const [now, setNow] = useState(() => new Date());
+
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const lessonType = searchParams.get("type");
+
+    const selectedType =
+        lessonType === "PRACTICAL" || lessonType === "THEORY"
+            ? lessonType
+            : "ALL";
 
     useEffect(() => {
         getAvailableLessons()
@@ -21,26 +33,74 @@ function AvailableLessons() {
             .finally(() => setLoading(false));
     }, []);
 
-    function formatDate(date) {
-        const [year, month, day] = date;
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setNow(new Date());
+        }, 60000);
 
-        return new Date(year, month - 1, day)
-            .toLocaleDateString("da-DK");
+        return () => clearInterval(interval);
+    }, []);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
     }
 
     function formatTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute)
-            .toLocaleTimeString("da-DK", {
-                hour: "2-digit",
-                minute: "2-digit"
-            });
+        return getDateTime(date).toLocaleTimeString("da-DK", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
     }
 
+    function handleFilterChange(event) {
+        const type = event.target.value;
+
+        setSearchParams(previous => {
+            const params = new URLSearchParams(previous);
+
+            if (type === "ALL") {
+                params.delete("type");
+            } else {
+                params.set("type", type);
+            }
+
+            return params;
+        });
+    }
+
+    const upcomingLessons = lessons
+        .filter(lesson => getDateTime(lesson.lessonTime) > now)
+        .sort((a, b) =>
+            getDateTime(a.lessonTime) - getDateTime(b.lessonTime)
+        );
+
+    const filteredLessons = upcomingLessons.filter(
+        lesson =>
+            selectedType === "ALL" ||
+            lesson.lessonType === selectedType
+    );
+
     async function handleBooking() {
+        if (booking || !selectedLesson) {
+            return;
+        }
+
         setMessage("");
         setError("");
+
+        if (getDateTime(selectedLesson.lessonTime) <= new Date()) {
+            setError("Denne køretime er allerede startet.");
+            setNow(new Date());
+            return;
+        }
+
+        setBooking(true);
 
         try {
             await createBooking({
@@ -57,6 +117,8 @@ function AvailableLessons() {
             setMessage("Booking gennemført!");
         } catch (error) {
             setError(error.message);
+        } finally {
+            setBooking(false);
         }
     }
 
@@ -65,13 +127,37 @@ function AvailableLessons() {
             <Sidebar />
 
             <main className={styles.availableLessons}>
-                {message && <p>{message}</p>}
-                {error && <p>{error}</p>}
+                {message && <p role="status">{message}</p>}
+                {error && <p role="alert">{error}</p>}
 
                 {!selectedLesson ? (
                     <>
                         <h1>Ledige køretimer</h1>
-                        <p>Se og administrer køretimer</p>
+                        <p>Find og book dine kommende køretimer</p>
+
+                        <div className={styles.lessonFilters}>
+                            <label htmlFor="lessonType">
+                                Filtrer efter type
+                            </label>
+
+                            <select
+                                id="lessonType"
+                                value={selectedType}
+                                onChange={handleFilterChange}
+                            >
+                                <option value="ALL">
+                                    Alle køretimer
+                                </option>
+
+                                <option value="PRACTICAL">
+                                    Praktiske køretimer
+                                </option>
+
+                                <option value="THEORY">
+                                    Teoritimer
+                                </option>
+                            </select>
+                        </div>
 
                         <div className={styles.lessonsTable}>
                             <table>
@@ -95,7 +181,7 @@ function AvailableLessons() {
                                         </tr>
                                     )}
 
-                                    {lessons.map(lesson => (
+                                    {!loading && filteredLessons.map(lesson => (
                                         <tr key={lesson.id}>
                                             <td>#{lesson.id}</td>
 
@@ -125,6 +211,7 @@ function AvailableLessons() {
                                                         setMessage("");
                                                         setError("");
                                                     }}
+                                                    disabled={booking}
                                                 >
                                                     Book
                                                 </button>
@@ -132,13 +219,17 @@ function AvailableLessons() {
                                         </tr>
                                     ))}
 
-                                    {!loading && lessons.length === 0 && !error && (
-                                        <tr>
-                                            <td colSpan={6}>
-                                                Ingen køretimer pt.
-                                            </td>
-                                        </tr>
-                                    )}
+                                    {!loading &&
+                                        filteredLessons.length === 0 &&
+                                        !error && (
+                                            <tr>
+                                                <td colSpan={6}>
+                                                    {selectedType === "ALL"
+                                                        ? "Ingen ledige køretimer pt."
+                                                        : "Ingen køretimer matcher det valgte filter."}
+                                                </td>
+                                            </tr>
+                                        )}
                                 </tbody>
                             </table>
                         </div>
@@ -153,6 +244,7 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Type</span>
+
                                 <strong>
                                     {selectedLesson.lessonType === "PRACTICAL"
                                         ? "Praktisk"
@@ -162,6 +254,7 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Dato</span>
+
                                 <strong>
                                     {formatDate(selectedLesson.lessonTime)}
                                 </strong>
@@ -169,6 +262,7 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Tid</span>
+
                                 <strong>
                                     {formatTime(selectedLesson.lessonTime)}
                                 </strong>
@@ -176,6 +270,7 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Varighed</span>
+
                                 <strong>
                                     {selectedLesson.durationMinutes} minutter
                                 </strong>
@@ -183,6 +278,7 @@ function AvailableLessons() {
 
                             <div className={styles.bookingDetail}>
                                 <span>Kørelærer</span>
+
                                 <strong>
                                     {selectedLesson.instructorName || "Ikke tildelt"}
                                 </strong>
@@ -197,8 +293,16 @@ function AvailableLessons() {
                                 <button
                                     className={styles.confirmBooking}
                                     onClick={handleBooking}
+                                    disabled={
+                                        booking ||
+                                        getDateTime(selectedLesson.lessonTime) <= now
+                                    }
                                 >
-                                    Bekræft booking
+                                    {booking
+                                        ? "Booker køretime..."
+                                        : getDateTime(selectedLesson.lessonTime) <= now
+                                            ? "Køretimen er startet"
+                                            : "Bekræft booking"}
                                 </button>
 
                                 <button
@@ -207,6 +311,7 @@ function AvailableLessons() {
                                         setSelectedLesson(null);
                                         setError("");
                                     }}
+                                    disabled={booking}
                                 >
                                     Tilbage
                                 </button>

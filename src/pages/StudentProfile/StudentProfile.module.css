@@ -2,8 +2,8 @@
     flex: 1;
     min-width: 0;
     padding: 38px;
-    background-color: #1e252f;
-    color: white;
+    background-color: var(--color-surface);
+    color: var(--color-text);
 }
 
 .studentProfile h1 {
@@ -12,7 +12,7 @@
 }
 
 .studentProfile > p {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     margin: 0 0 28px;
 }
 
@@ -25,8 +25,8 @@
 .profileCard {
     width: 690px;
     max-width: 100%;
-    background-color: #181f29;
-    border: 1px solid #354558;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
     padding: 28px;
     box-sizing: border-box;
 }
@@ -35,7 +35,7 @@
 .profileEditCard h2 {
     font-size: 24px;
     margin: 0 0 22px;
-    color: white;
+    color: var(--color-text);
 }
 
 .profileRow {
@@ -43,23 +43,23 @@
     grid-template-columns: 1fr 2fr;
     align-items: center;
     padding: 18px 0;
-    border-bottom: 1px solid #354558;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .profileRow span {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     font-size: 15px;
 }
 
 .profileRow strong {
-    color: white;
+    color: var(--color-text);
     font-weight: 500;
     overflow-wrap: anywhere;
 }
 
 .profileButton {
     background-color: #1565c0;
-    color: white;
+    color: var(--color-text);
     border: none;
     border-radius: 3px;
     padding: 12px 25px;
@@ -73,8 +73,8 @@
     margin-top: 24px;
 }
 
-.profileButton:hover {
-    background-color: #10479b;
+.profileButton:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
 }
 
 .profileButton:disabled {
@@ -84,10 +84,11 @@
 
 .deleteAccountButton {
     width: 200px;
+    max-width: 100%;
     padding: 12px;
     margin-top: 24px;
     background-color: #1565c0;
-    color: white;
+    color: var(--color-text);
     border: none;
     border-radius: 3px;
     font-size: 16px;
@@ -103,8 +104,8 @@
 .profileEditCard {
     width: 550px;
     max-width: 100%;
-    background-color: #181f29;
-    border: 1px solid #354558;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
     padding: 30px;
     box-sizing: border-box;
 }
@@ -116,16 +117,16 @@
 }
 
 .profileForm label {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     font-size: 14px;
 }
 
 .profileForm input {
     width: 100%;
     padding: 12px;
-    background-color: #222f40;
-    color: white;
-    border: 1px solid #354558;
+    background-color: var(--color-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
     font-size: 15px;
     box-sizing: border-box;
     margin-bottom: 8px;
@@ -142,17 +143,23 @@
 }
 
 .profileBackButton {
-    background-color: #222f40;
-    border: 1px solid #354558;
-    color: white;
+    background-color: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
     border-radius: 3px;
     padding: 12px;
     font-size: 16px;
     cursor: pointer;
 }
 
-.profileBackButton:hover {
-    background-color: #354558;
+.profileBackButton:hover:not(:disabled) {
+    background-color: var(--color-border);
+}
+
+.profileForm input:disabled,
+.profileBackButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 @media (max-width: 1100px) {
@@ -168,5 +175,39 @@
 @media (max-width: 900px) {
     .studentProfile {
         padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .studentProfile {
+        padding: 15px;
+    }
+
+    .studentProfile h1 {
+        font-size: 26px;
+    }
+
+    .profileCard,
+    .profileEditCard {
+        padding: 18px;
+    }
+
+    .profileCard h2,
+    .profileEditCard h2 {
+        font-size: 22px;
+    }
+
+    .profileRow {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .profileContainer {
+        gap: 20px;
+    }
+
+    .profileCard .profileButton,
+    .deleteAccountButton {
+        width: 100%;
     }
 }

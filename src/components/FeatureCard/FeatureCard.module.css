@@ -1,8 +1,8 @@
 .featureCard {
     background-color: #1f2937;
-    color: white;
+    color: var(--color-text);
     padding: 25px;
-    border-radius: 12px;
+    border-radius: var(--radius-large);
     border: 1px solid #374151;
 }
 

@@ -1,308 +1,339 @@
 const BASE_URL = "/api";
 
-export async function getHealth() {
-    const response = await fetch(`${BASE_URL}/health`);
+// ====================
+// Token and Storage
+// ====================
 
-    if (!response.ok) {
-        throw new Error("Backend svarer ikke");
-    }
-
-    return response.json();
+export function getToken() {
+    return sessionStorage.getItem("token") || localStorage.getItem("token");
 }
 
-export async function login(email, password, role) {
-    const endpoint = role === "student"
-        ? "/students/login"
-        : "/instructors/login";
+export function getRole() {
+    return sessionStorage.getItem("role") || localStorage.getItem("role");
+}
 
-    const response = await fetch(BASE_URL + endpoint, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ email, password })
-    });
+export function decodeToken(token) {
+    if (!token) return null;
 
-    if (!response.ok) {
-        throw new Error("Forkert login eller serverfejl");
+    try {
+        const parts = token.split(".");
+
+        if (parts.length !== 3) return null;
+
+        const base64 = parts[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const padded = base64.padEnd(
+            Math.ceil(base64.length / 4) * 4,
+            "="
+        );
+
+        const bytes = Uint8Array.from(
+            atob(padded),
+            character => character.charCodeAt(0)
+        );
+
+        return JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+        return null;
     }
+}
 
-    const data = await response.json();
+export function getTokenExpiration(token = getToken()) {
+    const payload = decodeToken(token);
 
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("role", role);
+    if (!payload || !Number.isFinite(payload.exp)) return null;
 
-    return data;
+    return payload.exp * 1000;
+}
+
+export function isTokenExpired(token = getToken()) {
+    const expiration = getTokenExpiration(token);
+
+    return expiration === null || expiration <= Date.now();
+}
+
+export function getUserId() {
+    const payload = decodeToken(getToken());
+
+    if (!payload) return null;
+
+    const userId = Number(payload.sub);
+
+    return Number.isSafeInteger(userId) && userId > 0
+        ? userId
+        : null;
 }
 
 export function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
+
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role");
 }
 
-export async function registerStudent(student) {
-    const response = await fetch(`${BASE_URL}/students`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(student)
-    });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke oprette bruger");
-    }
-
-    return response.json();
+export function expireSession() {
+    logout();
+    window.dispatchEvent(new Event("auth:expired"));
 }
 
-export async function getAvailableLessons() {
-    const token = localStorage.getItem("token");
+// ====================
+// Centralized API
+// ====================
 
-    const response = await fetch(`${BASE_URL}/lessons/available`, {
-        headers: {
-            Authorization: `Bearer ${token}`
+async function apiRequest(
+    endpoint,
+    {
+        method = "GET",
+        body,
+        authenticated = true,
+        errorMessage = "Der opstod en serverfejl"
+    } = {}
+) {
+    const headers = {};
+    let token = null;
+
+    if (authenticated) {
+        token = getToken();
+
+        if (!token || isTokenExpired(token)) {
+            expireSession();
+
+            throw new Error(
+                "Din session er udløbet. Log ind igen."
+            );
         }
-    });
 
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente køretimer");
+        headers.Authorization = `Bearer ${token}`;
     }
 
-    return response.json();
-}
-
-export async function createBooking(booking) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/bookings`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(booking)
-    });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke gennemføre booking");
+    if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
     }
 
-    return response.json();
-}
+    const response = await fetch(`${BASE_URL}${endpoint}`, {
+        method,
+        headers,
+        ...(body !== undefined && {
+            body: JSON.stringify(body)
+        })
+    });
 
-export function getUserId() {
-    const token = localStorage.getItem("token");
+    if (authenticated && response.status === 401) {
+        if (getToken() === token) {
+            expireSession();
+        }
 
-    if (!token) {
+        throw new Error(
+            "Din session er udløbet eller ugyldig. Log ind igen."
+        );
+    }
+
+    if (authenticated && response.status === 403) {
+        throw new Error(
+            "Du har ikke adgang til denne handling."
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(errorMessage);
+    }
+
+    if (response.status === 204 || method === "DELETE") {
         return null;
     }
 
-    const payload = JSON.parse(
-        atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
-    );
+    return response.json();
+}
 
-    return Number(payload.sub);
+// ====================
+// Health
+// ====================
+
+export async function getHealth() {
+    return apiRequest("/health", {
+        authenticated: false,
+        errorMessage: "Backend svarer ikke"
+    });
+}
+
+// ====================
+// Authentication
+// ====================
+
+export async function login(
+    email,
+    password,
+    role,
+    rememberMe = true
+) {
+    const endpoint = role === "student"
+        ? "/students/login"
+        : "/instructors/login";
+
+    const data = await apiRequest(endpoint, {
+        method: "POST",
+        body: { email, password },
+        authenticated: false,
+        errorMessage: "Forkert login eller serverfejl"
+    });
+
+    if (!data.token || isTokenExpired(data.token)) {
+        throw new Error(
+            "Serveren returnerede et ugyldigt eller udløbet token."
+        );
+    }
+
+    logout();
+
+    const storage = rememberMe
+        ? localStorage
+        : sessionStorage;
+
+    storage.setItem("token", data.token);
+    storage.setItem("role", role);
+
+    return data;
+}
+
+export async function registerStudent(student) {
+    return apiRequest("/students", {
+        method: "POST",
+        body: student,
+        authenticated: false,
+        errorMessage: "Kunne ikke oprette bruger"
+    });
+}
+
+// ====================
+// Lessons
+// ====================
+
+export async function getAvailableLessons() {
+    return apiRequest("/lessons/available", {
+        errorMessage: "Kunne ikke hente køretimer"
+    });
 }
 
 export async function getLessons() {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/lessons`, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    return apiRequest("/lessons", {
+        errorMessage: "Kunne ikke hente køretimer"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente køretimer");
-    }
-
-    return response.json();
 }
 
 export async function createLesson(lesson) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/lessons`, {
+    return apiRequest("/lessons", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(lesson)
+        body: lesson,
+        errorMessage: "Kunne ikke oprette køretime"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke oprette køretime");
-    }
-
-    return response.json();
 }
 
 export async function updateLesson(id, lesson) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/lessons/${id}`, {
+    return apiRequest(`/lessons/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(lesson)
+        body: lesson,
+        errorMessage: "Kunne ikke opdatere køretime"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke opdatere køretime");
-    }
-
-    return response.json();
 }
 
 export async function deleteLesson(id) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/lessons/${id}`, {
+    return apiRequest(`/lessons/${id}`, {
         method: "DELETE",
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+        errorMessage: "Kunne ikke slette køretime"
     });
+}
 
-    if (!response.ok) {
-        throw new Error("Kunne ikke slette køretime");
-    }
+// ====================
+// Bookings
+// ====================
+
+export async function createBooking(booking) {
+    return apiRequest("/bookings", {
+        method: "POST",
+        body: booking,
+        errorMessage: "Kunne ikke gennemføre booking"
+    });
 }
 
 export async function getBookings() {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/bookings`, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    return apiRequest("/bookings", {
+        errorMessage: "Kunne ikke hente bookinger"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente bookinger");
-    }
-
-    return response.json();
 }
 
 export async function getMyBookings() {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/bookings/me`, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    return apiRequest("/bookings/me", {
+        errorMessage: "Kunne ikke hente dine bookinger"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente dine bookinger");
-    }
-
-    return response.json();
 }
 
 export async function deleteBooking(id) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/bookings/${id}`, {
+    return apiRequest(`/bookings/${id}`, {
         method: "DELETE",
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+        errorMessage: "Kunne ikke annullere booking"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke annullere booking");
-    }
 }
 
+// ====================
+// Students
+// ====================
+
 export async function getStudents() {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/students`, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    return apiRequest("/students", {
+        errorMessage: "Kunne ikke hente elever"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente elever");
-    }
-
-    return response.json();
 }
 
 export async function getStudent(id) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/students/${id}`, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    return apiRequest(`/students/${id}`, {
+        errorMessage: "Kunne ikke hente elevprofil"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente elevprofil");
-    }
-
-    return response.json();
 }
 
 export async function updateStudent(id, student) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/students/${id}`, {
+    return apiRequest(`/students/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(student)
+        body: student,
+        errorMessage: "Kunne ikke opdatere elevprofil"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke opdatere elevprofil");
-    }
-
-    return response.json();
 }
+
+export async function deleteStudent(id) {
+    return apiRequest(`/students/${id}`, {
+        method: "DELETE",
+        errorMessage: "Kunne ikke slette eleven"
+    });
+}
+
+// ====================
+// Instructors
+// ====================
 
 export async function getInstructor(id) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/instructors/${id}`, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
+    return apiRequest(`/instructors/${id}`, {
+        errorMessage: "Kunne ikke hente kørelærerprofil"
     });
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente kørelærerprofil");
-    }
-
-    return response.json();
 }
 
-export async function askAi(question) {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`${BASE_URL}/ai/driving-advice`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ question })
+export async function updateInstructor(id, instructor) {
+    return apiRequest(`/instructors/${id}`, {
+        method: "PUT",
+        body: instructor,
+        errorMessage: "Kunne ikke opdatere kørelærerprofil"
     });
+}
 
-    if (!response.ok) {
-        throw new Error("Kunne ikke få svar fra AI-assistenten");
-    }
+// ====================
+// AI Assistant
+// ====================
 
-    return response.json();
+export async function askAi(question) {
+    return apiRequest("/ai/driving-advice", {
+        method: "POST",
+        body: { question },
+        errorMessage: "Kunne ikke få svar fra AI-assistenten"
+    });
 }

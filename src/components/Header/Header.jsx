@@ -1,19 +1,19 @@
+import { useContext } from "react";
 import { NavLink, useNavigate } from "react-router";
-import { logout } from "../../api/api";
+import { AuthContext } from "../../context/AuthContext";
 import styles from "./Header.module.css";
 
 function Header({ simple = false }) {
     const navigate = useNavigate();
 
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
+    const { token, role, handleLogout } = useContext(AuthContext);
 
     const dashboard = role === "instructor"
         ? "/instructor/dashboard"
         : "/student/dashboard";
 
-    function handleLogout() {
-        logout();
+    function onLogout() {
+        handleLogout();
         navigate("/login");
     }
 
@@ -52,7 +52,7 @@ function Header({ simple = false }) {
 
                                     <NavLink
                                         to="/login"
-                                        onClick={handleLogout}
+                                        onClick={onLogout}
                                         className={styles.registerButton}
                                     >
                                         Log ud

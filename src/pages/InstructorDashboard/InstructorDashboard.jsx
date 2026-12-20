@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import {
@@ -22,6 +21,8 @@ function InstructorDashboard() {
     const [loadingLessons, setLoadingLessons] = useState(true);
     const [loadingBookings, setLoadingBookings] = useState(true);
 
+    const [now, setNow] = useState(() => new Date());
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -39,6 +40,14 @@ function InstructorDashboard() {
             .then(data => setBookings(data))
             .catch(error => setBookingError(error.message))
             .finally(() => setLoadingBookings(false));
+    }, []);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setNow(new Date());
+        }, 60000);
+
+        return () => clearInterval(interval);
     }, []);
 
     function getDateTime(date) {
@@ -90,8 +99,6 @@ function InstructorDashboard() {
             )
             .join(", ");
     }
-
-    const now = new Date();
 
     const upcomingLessons = lessons
         .filter(lesson => getDateTime(lesson.lessonTime) > now)
@@ -206,11 +213,7 @@ function InstructorDashboard() {
                                         <button
                                             className={styles.instructorButton}
                                             onClick={() =>
-                                                navigate("/instructor/lessons", {
-                                                    state: {
-                                                        lessonId: lesson.id
-                                                    }
-                                                })
+                                                navigate(`/instructor/lessons/${lesson.id}`)
                                             }
                                         >
                                             Se

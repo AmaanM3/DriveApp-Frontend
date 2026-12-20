@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { getBookings, deleteBooking } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -8,11 +7,15 @@ function ManageBookings() {
     const [bookings, setBookings] = useState([]);
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [cancelling, setCancelling] = useState(false);
 
     useEffect(() => {
         getBookings()
             .then(data => setBookings(data))
-            .catch(error => setMessage(error.message));
+            .catch(error => setError(error.message))
+            .finally(() => setLoading(false));
     }, []);
 
     function getDateTime(date) {
@@ -49,9 +52,17 @@ function ManageBookings() {
     }
 
     async function handleCancel() {
+        if (cancelling || !selectedBooking) {
+            return;
+        }
+
         if (!window.confirm("Vil du annullere denne booking?")) {
             return;
         }
+
+        setCancelling(true);
+        setMessage("");
+        setError("");
 
         try {
             await deleteBooking(selectedBooking.id);
@@ -63,7 +74,9 @@ function ManageBookings() {
             setSelectedBooking(null);
             setMessage("Booking annulleret");
         } catch (error) {
-            setMessage(error.message);
+            setError(error.message);
+        } finally {
+            setCancelling(false);
         }
     }
 
@@ -72,7 +85,8 @@ function ManageBookings() {
             <Sidebar role="instructor" />
 
             <main className={styles.manageBookings}>
-                {message && <p>{message}</p>}
+                {message && <p role="status">{message}</p>}
+                {error && <p role="alert">{error}</p>}
 
                 {!selectedBooking ? (
                     <>
@@ -95,7 +109,15 @@ function ManageBookings() {
                                 </thead>
 
                                 <tbody>
-                                    {bookings.map(booking => (
+                                    {loading && (
+                                        <tr>
+                                            <td colSpan={8}>
+                                                Henter bookinger...
+                                            </td>
+                                        </tr>
+                                    )}
+
+                                    {!loading && bookings.map(booking => (
                                         <tr key={booking.id}>
                                             <td>#{booking.id}</td>
 
@@ -130,7 +152,11 @@ function ManageBookings() {
 
                                             <td>
                                                 <button
-                                                    onClick={() => setSelectedBooking(booking)}
+                                                    onClick={() => {
+                                                        setMessage("");
+                                                        setError("");
+                                                        setSelectedBooking(booking);
+                                                    }}
                                                 >
                                                     Se
                                                 </button>
@@ -138,10 +164,10 @@ function ManageBookings() {
                                         </tr>
                                     ))}
 
-                                    {bookings.length === 0 && (
+                                    {!loading && bookings.length === 0 && !error && (
                                         <tr>
                                             <td colSpan={8}>
-                                                Ingen bookinger indlæst
+                                                Ingen bookinger fundet
                                             </td>
                                         </tr>
                                     )}
@@ -229,11 +255,22 @@ function ManageBookings() {
                             </div>
 
                             <div className={styles.bookingButtons}>
-                                <button onClick={handleCancel}>
-                                    Annuller booking
+                                <button
+                                    onClick={handleCancel}
+                                    disabled={cancelling}
+                                >
+                                    {cancelling
+                                        ? "Annullerer booking..."
+                                        : "Annuller booking"}
                                 </button>
 
-                                <button onClick={() => setSelectedBooking(null)}>
+                                <button
+                                    onClick={() => {
+                                        setSelectedBooking(null);
+                                        setError("");
+                                    }}
+                                    disabled={cancelling}
+                                >
                                     Tilbage
                                 </button>
                             </div>

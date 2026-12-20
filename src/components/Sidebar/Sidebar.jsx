@@ -1,12 +1,15 @@
+import { useContext } from "react";
 import { NavLink, useNavigate } from "react-router";
-import { logout } from "../../api/api";
+import { AuthContext } from "../../context/AuthContext";
 import styles from "./Sidebar.module.css";
 
 function Sidebar({ role = "student" }) {
     const navigate = useNavigate();
 
-    function handleLogout() {
-        logout();
+    const { handleLogout } = useContext(AuthContext);
+
+    function onLogout() {
+        handleLogout();
         navigate("/login");
     }
 
@@ -67,7 +70,7 @@ function Sidebar({ role = "student" }) {
             <NavLink
                 className={styles.sidebarLogout}
                 to="/login"
-                onClick={handleLogout}
+                onClick={onLogout}
             >
                 Log ud
             </NavLink>

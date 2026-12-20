@@ -13,9 +13,9 @@
     max-width: 500px;
     padding: 24px clamp(20px, 5vw, 72px) 44px;
     border: 1px solid #46505e;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background-color: #191f28;
-    color: white;
+    color: var(--color-text);
 }
 
 .loginHeading {
@@ -29,7 +29,7 @@
     align-items: center;
     min-width: 170px;
     padding: 10px 16px;
-    background-color: #10479b;
+    background-color: var(--color-primary-hover);
 }
 
 .loginLogo strong {
@@ -88,7 +88,7 @@
 }
 
 .loginRoleOptions label.active {
-    background-color: #1862b5;
+    background-color: var(--color-primary);
 }
 
 .loginRoleOptions input {
@@ -115,13 +115,32 @@
     border: 1px solid #526071;
     border-radius: 3px;
     background-color: #252d38;
-    color: white;
+    color: var(--color-text);
     font: inherit;
 }
 
 .loginForm > input::placeholder {
     color: #aab3c0;
     font-size: 14px;
+}
+
+.loginForm > .rememberMe {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #b4becb;
+    cursor: pointer;
+}
+
+.rememberMe input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
 }
 
 .loginSubmit,
@@ -131,7 +150,7 @@
     min-height: 42px;
     padding: 10px 16px;
     border-radius: 3px;
-    color: white;
+    color: var(--color-text);
     font: inherit;
     cursor: pointer;
 }
@@ -139,11 +158,11 @@
 .loginSubmit {
     margin-top: 4px;
     border: none;
-    background-color: #1862b5;
+    background-color: var(--color-primary);
 }
 
-.loginSubmit:hover {
-    background-color: #10479b;
+.loginSubmit:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
 }
 
 .loginMessage {
@@ -174,7 +193,33 @@
 
 .loginForm a:focus-visible,
 .loginForm button:focus-visible,
-.loginFooter a:focus-visible {
+.loginFooter a:focus-visible,
+.rememberMe input:focus-visible {
     outline: 2px solid #60a5fa;
     outline-offset: 2px;
+}
+
+.loginForm input:disabled,
+.loginForm button:disabled,
+.loginRole:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .loginPage {
+        padding: 16px 12px 30px;
+    }
+
+    .loginCard {
+        padding: 24px 20px 30px;
+    }
+
+    .loginHeading h2 {
+        font-size: 24px;
+    }
+
+    .loginFooter {
+        margin-top: 24px;
+    }
 }
