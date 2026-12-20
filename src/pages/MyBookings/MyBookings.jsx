@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 import { getMyBookings, deleteBooking } from "../../api/api";
+import {
+    formatDate,
+    formatTimeRange
+} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./MyBookings.module.css";
 
@@ -16,34 +20,6 @@ function MyBookings() {
             .catch(error => setError(error.message))
             .finally(() => setLoading(false));
     }, []);
-
-    function formatDate(date) {
-        const [year, month, day] = date;
-
-        return new Date(year, month - 1, day)
-            .toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const [year, month, day, hour, minute] = date;
-
-        const startTime = new Date(
-            year, month - 1, day, hour, minute
-        );
-
-        const endTime = new Date(
-            year, month - 1, day, hour, minute + durationMinutes
-        );
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
 
     async function handleCancel(id) {
         if (cancellingId !== null) return;
@@ -120,7 +96,7 @@ function MyBookings() {
                                     </td>
 
                                     <td>
-                                        {formatTime(
+                                        {formatTimeRange(
                                             booking.lessonTime,
                                             booking.durationMinutes
                                         )}

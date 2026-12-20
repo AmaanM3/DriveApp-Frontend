@@ -5,6 +5,11 @@ import {
     createBooking,
     getUserId
 } from "../../api/api";
+import {
+    getDateTime,
+    formatDate,
+    formatTime
+} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./AvailableLessons.module.css";
 
@@ -40,23 +45,6 @@ function AvailableLessons() {
 
         return () => clearInterval(interval);
     }, []);
-
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date) {
-        return getDateTime(date).toLocaleTimeString("da-DK", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
 
     function handleFilterChange(event) {
         const type = event.target.value;
