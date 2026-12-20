@@ -1,0 +1,9 @@
+services:
+  frontend:
+    image: amaanm3/driveapp-frontend:latest
+    container_name: driveapp-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
