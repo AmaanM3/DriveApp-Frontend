@@ -12,6 +12,7 @@ import {
     formatTimeRange
 } from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import Table from "../../components/Table/Table";
 import styles from "./ManageLessons.module.css";
 
 function ManageLessons() {
@@ -232,79 +233,74 @@ function ManageLessons() {
                             </button>
                         </div>
 
-                        <div className={styles.lessonsTable}>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Dato</th>
-                                        <th>Tidspunkt</th>
-                                        <th>Type</th>
-                                        <th>Varighed</th>
-                                        <th>Kørelærer</th>
-                                        <th>Handling</th>
-                                    </tr>
-                                </thead>
+                        <Table
+                            className={styles.lessonsTable}
+                            columns={[
+                                "ID",
+                                "Dato",
+                                "Tidspunkt",
+                                "Type",
+                                "Varighed",
+                                "Kørelærer",
+                                "Handling"
+                            ]}
+                        >
+                            {loading && (
+                                <tr>
+                                    <td colSpan={7}>
+                                        Henter køretimer...
+                                    </td>
+                                </tr>
+                            )}
 
-                                <tbody>
-                                    {loading && (
-                                        <tr>
-                                            <td colSpan={7}>
-                                                Henter køretimer...
-                                            </td>
-                                        </tr>
-                                    )}
+                            {!loading && lessons.map(lesson => (
+                                <tr key={lesson.id}>
+                                    <td>{lesson.id}</td>
 
-                                    {!loading && lessons.map(lesson => (
-                                        <tr key={lesson.id}>
-                                            <td>{lesson.id}</td>
+                                    <td>
+                                        {formatDate(lesson.lessonTime)}
+                                    </td>
 
-                                            <td>
-                                                {formatDate(lesson.lessonTime)}
-                                            </td>
+                                    <td>
+                                        {formatTimeRange(
+                                            lesson.lessonTime,
+                                            lesson.durationMinutes
+                                        )}
+                                    </td>
 
-                                            <td>
-                                                {formatTimeRange(
-                                                    lesson.lessonTime,
-                                                    lesson.durationMinutes
-                                                )}
-                                            </td>
+                                    <td>
+                                        {lesson.lessonType === "PRACTICAL"
+                                            ? "Praktisk"
+                                            : "Teori"}
+                                    </td>
 
-                                            <td>
-                                                {lesson.lessonType === "PRACTICAL"
-                                                    ? "Praktisk"
-                                                    : "Teori"}
-                                            </td>
+                                    <td>
+                                        {lesson.durationMinutes} min.
+                                    </td>
 
-                                            <td>
-                                                {lesson.durationMinutes} min.
-                                            </td>
+                                    <td>
+                                        {lesson.instructorName || lesson.instructorId}
+                                    </td>
 
-                                            <td>
-                                                {lesson.instructorName || lesson.instructorId}
-                                            </td>
+                                    <td>
+                                        <button
+                                            onClick={() => editLesson(lesson)}
+                                            disabled={saving || deleting}
+                                        >
+                                            Rediger
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
 
-                                            <td>
-                                                <button
-                                                    onClick={() => editLesson(lesson)}
-                                                    disabled={saving || deleting}
-                                                >
-                                                    Rediger
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {!loading && lessons.length === 0 && !error && (
-                                        <tr>
-                                            <td colSpan={7}>
-                                                Ingen køretimer fundet
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                            {!loading && lessons.length === 0 && !error && (
+                                <tr>
+                                    <td colSpan={7}>
+                                        Ingen køretimer fundet
+                                    </td>
+                                </tr>
+                            )}
+                        </Table>
                     </>
                 ) : (
                     <>

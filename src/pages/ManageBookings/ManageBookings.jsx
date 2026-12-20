@@ -6,6 +6,7 @@ import {
     formatTimeRange
 } from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import Table from "../../components/Table/Table";
 import styles from "./ManageBookings.module.css";
 
 function ManageBookings() {
@@ -65,87 +66,82 @@ function ManageBookings() {
                         <h1>Administrer bookinger</h1>
                         <p>Se og administrer bookinger</p>
 
-                        <div className={styles.bookingsTable}>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Booking</th>
-                                        <th>Elev</th>
-                                        <th>Dato</th>
-                                        <th>Tidspunkt</th>
-                                        <th>Type</th>
-                                        <th>Kørelærer</th>
-                                        <th>Bookingdato</th>
-                                        <th>Handling</th>
-                                    </tr>
-                                </thead>
+                        <Table
+                            className={styles.bookingsTable}
+                            columns={[
+                                "Booking",
+                                "Elev",
+                                "Dato",
+                                "Tidspunkt",
+                                "Type",
+                                "Kørelærer",
+                                "Bookingdato",
+                                "Handling"
+                            ]}
+                        >
+                            {loading && (
+                                <tr>
+                                    <td colSpan={8}>
+                                        Henter bookinger...
+                                    </td>
+                                </tr>
+                            )}
 
-                                <tbody>
-                                    {loading && (
-                                        <tr>
-                                            <td colSpan={8}>
-                                                Henter bookinger...
-                                            </td>
-                                        </tr>
-                                    )}
+                            {!loading && bookings.map(booking => (
+                                <tr key={booking.id}>
+                                    <td>#{booking.id}</td>
 
-                                    {!loading && bookings.map(booking => (
-                                        <tr key={booking.id}>
-                                            <td>#{booking.id}</td>
+                                    <td>
+                                        {booking.studentName || booking.studentId}
+                                    </td>
 
-                                            <td>
-                                                {booking.studentName || booking.studentId}
-                                            </td>
+                                    <td>
+                                        {formatDate(booking.lessonTime)}
+                                    </td>
 
-                                            <td>
-                                                {formatDate(booking.lessonTime)}
-                                            </td>
+                                    <td>
+                                        {formatTimeRange(
+                                            booking.lessonTime,
+                                            booking.durationMinutes
+                                        )}
+                                    </td>
 
-                                            <td>
-                                                {formatTimeRange(
-                                                    booking.lessonTime,
-                                                    booking.durationMinutes
-                                                )}
-                                            </td>
+                                    <td>
+                                        {booking.lessonType === "PRACTICAL"
+                                            ? "Praktisk"
+                                            : "Teori"}
+                                    </td>
 
-                                            <td>
-                                                {booking.lessonType === "PRACTICAL"
-                                                    ? "Praktisk"
-                                                    : "Teori"}
-                                            </td>
+                                    <td>
+                                        {booking.instructorName || "Ikke tildelt"}
+                                    </td>
 
-                                            <td>
-                                                {booking.instructorName || "Ikke tildelt"}
-                                            </td>
+                                    <td>
+                                        {formatDate(booking.bookingTime)}
+                                    </td>
 
-                                            <td>
-                                                {formatDate(booking.bookingTime)}
-                                            </td>
+                                    <td>
+                                        <button
+                                            onClick={() => {
+                                                setMessage("");
+                                                setError("");
+                                                setSelectedBooking(booking);
+                                            }}
+                                        >
+                                            Se
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
 
-                                            <td>
-                                                <button
-                                                    onClick={() => {
-                                                        setMessage("");
-                                                        setError("");
-                                                        setSelectedBooking(booking);
-                                                    }}
-                                                >
-                                                    Se
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {!loading && bookings.length === 0 && !error && (
-                                        <tr>
-                                            <td colSpan={8}>
-                                                Ingen bookinger fundet
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                            {!loading && bookings.length === 0 && !error && (
+                                <tr>
+                                    <td colSpan={8}>
+                                        Ingen bookinger fundet
+                                    </td>
+                                </tr>
+                            )}
+                        </Table>
                     </>
                 ) : (
                     <>
