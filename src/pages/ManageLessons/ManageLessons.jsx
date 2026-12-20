@@ -7,6 +7,10 @@ import {
     deleteLesson,
     getUserId
 } from "../../api/api";
+import {
+    formatDate,
+    formatTimeRange
+} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./ManageLessons.module.css";
 
@@ -84,32 +88,6 @@ function ManageLessons() {
             active = false;
         };
     }, [location.key, location.state]);
-
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
 
     function formatInputDate(date) {
         const [year, month, day, hour, minute] = date;
@@ -286,7 +264,7 @@ function ManageLessons() {
                                             </td>
 
                                             <td>
-                                                {formatTime(
+                                                {formatTimeRange(
                                                     lesson.lessonTime,
                                                     lesson.durationMinutes
                                                 )}

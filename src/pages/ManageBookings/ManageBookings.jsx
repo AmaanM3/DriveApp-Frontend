@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
 import { getBookings, deleteBooking } from "../../api/api";
+import {
+    formatDate,
+    formatTime,
+    formatTimeRange
+} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./ManageBookings.module.css";
 
@@ -17,39 +22,6 @@ function ManageBookings() {
             .catch(error => setError(error.message))
             .finally(() => setLoading(false));
     }, []);
-
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
-
-    function formatBookingTime(date) {
-        return getDateTime(date).toLocaleTimeString("da-DK", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
 
     async function handleCancel() {
         if (cancelling || !selectedBooking) {
@@ -130,7 +102,7 @@ function ManageBookings() {
                                             </td>
 
                                             <td>
-                                                {formatTime(
+                                                {formatTimeRange(
                                                     booking.lessonTime,
                                                     booking.durationMinutes
                                                 )}
@@ -217,7 +189,7 @@ function ManageBookings() {
                             <div className={styles.bookingRow}>
                                 <span>Tidspunkt</span>
                                 <span>
-                                    {formatTime(
+                                    {formatTimeRange(
                                         selectedBooking.lessonTime,
                                         selectedBooking.durationMinutes
                                     )}
@@ -250,7 +222,7 @@ function ManageBookings() {
                             <div className={styles.bookingRow}>
                                 <span>Bookingtidspunkt</span>
                                 <span>
-                                    {formatBookingTime(selectedBooking.bookingTime)}
+                                    {formatTime(selectedBooking.bookingTime)}
                                 </span>
                             </div>
 

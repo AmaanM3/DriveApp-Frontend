@@ -3,6 +3,11 @@ import {
     getAvailableLessons,
     getMyBookings
 } from "../../api/api";
+import {
+    getDateTime,
+    formatDate,
+    formatTimeRange
+} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./StudentDashboard.module.css";
 
@@ -34,32 +39,6 @@ function StudentDashboard() {
 
         return () => clearInterval(interval);
     }, []);
-
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
 
     const upcomingLessons = bookings
         .filter(booking => getDateTime(booking.lessonTime) > now)
@@ -146,7 +125,7 @@ function StudentDashboard() {
                                     </td>
 
                                     <td>
-                                        {formatTime(
+                                        {formatTimeRange(
                                             booking.lessonTime,
                                             booking.durationMinutes
                                         )}
