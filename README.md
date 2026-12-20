@@ -1,16 +1,61 @@
-# React + Vite
+# DriveApp – Driving School Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Project Overview
 
-Currently, two official plugins are available:
+DriveApp is a web application designed to simplify the management of driving schools. The platform connects students and driving instructors through a user friendly interface.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Students can view available driving lessons, book and cancel lessons, manage their profiles and use an AI assistant. Driving instructors can create and manage lessons, view bookings and manage students.
 
-## React Compiler
+The frontend is built with React, JavaScript and Vite and communicates with a Java based backend through a REST API. Authentication and role based access are handled using JWT.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## Project Links
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Resource | Description | Link |
+|---|---|---|
+| Frontend Repository | Frontend source code and documentation. | [Frontend Repository](https://github.com/AmaanM3/DriveApp-Frontend) |
+| Backend Repository | Backend source code and REST API. | [Backend Repository](https://github.com/Musa-909/DriveApp) |
+| Live Application | Deployed frontend running on our production server. | [DriveApp](https://app.driveapp.website/) |
+
+---
+
+## Technologies
+
+- React
+- JavaScript
+- Vite
+- React Router
+- CSS Modules
+- REST API
+- JWT Authentication
+- Docker
+- GitHub Actions
+- Watchtower
+
+---
+
+## Run Locally
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+---
+
+## Group Project
+
+DriveApp is a collaborative third-semester frontend examination project developed by **Amaan Mahomed** and **Musa Sayed**. We worked together on designing, implementing, documenting, and deploying the application.
+
+| Team Member | GitHub | Portfolio |
+|---|---|---|
+| Amaan Mahomed | [@AmaanM3](https://github.com/AmaanM3) | [View Portfolio](https://amaanm3.github.io/portfolio2026/) |
+| Musa Sayed | [@Musa-909](https://github.com/Musa-909) | [View Portfolio](https://musa-909.github.io/portfolio2026/) |
