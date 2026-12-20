@@ -7,12 +7,7 @@ import {
     deleteLesson,
     getUserId
 } from "../../api/api";
-import {
-    formatDate,
-    formatTimeRange
-} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import Table from "../../components/Table/Table";
 import styles from "./ManageLessons.module.css";
 
 function ManageLessons() {
@@ -89,6 +84,32 @@ function ManageLessons() {
             active = false;
         };
     }, [location.key, location.state]);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date, durationMinutes) {
+        const startTime = getDateTime(date);
+        const endTime = getDateTime(date);
+
+        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+
+        const options = {
+            hour: "2-digit",
+            minute: "2-digit"
+        };
+
+        return startTime.toLocaleTimeString("da-DK", options)
+            + " - "
+            + endTime.toLocaleTimeString("da-DK", options);
+    }
 
     function formatInputDate(date) {
         const [year, month, day, hour, minute] = date;
@@ -233,74 +254,79 @@ function ManageLessons() {
                             </button>
                         </div>
 
-                        <Table
-                            className={styles.lessonsTable}
-                            columns={[
-                                "ID",
-                                "Dato",
-                                "Tidspunkt",
-                                "Type",
-                                "Varighed",
-                                "Kørelærer",
-                                "Handling"
-                            ]}
-                        >
-                            {loading && (
-                                <tr>
-                                    <td colSpan={7}>
-                                        Henter køretimer...
-                                    </td>
-                                </tr>
-                            )}
+                        <div className={styles.lessonsTable}>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Dato</th>
+                                        <th>Tidspunkt</th>
+                                        <th>Type</th>
+                                        <th>Varighed</th>
+                                        <th>Kørelærer</th>
+                                        <th>Handling</th>
+                                    </tr>
+                                </thead>
 
-                            {!loading && lessons.map(lesson => (
-                                <tr key={lesson.id}>
-                                    <td>{lesson.id}</td>
+                                <tbody>
+                                    {loading && (
+                                        <tr>
+                                            <td colSpan={7}>
+                                                Henter køretimer...
+                                            </td>
+                                        </tr>
+                                    )}
 
-                                    <td>
-                                        {formatDate(lesson.lessonTime)}
-                                    </td>
+                                    {!loading && lessons.map(lesson => (
+                                        <tr key={lesson.id}>
+                                            <td>{lesson.id}</td>
 
-                                    <td>
-                                        {formatTimeRange(
-                                            lesson.lessonTime,
-                                            lesson.durationMinutes
-                                        )}
-                                    </td>
+                                            <td>
+                                                {formatDate(lesson.lessonTime)}
+                                            </td>
 
-                                    <td>
-                                        {lesson.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
+                                            <td>
+                                                {formatTime(
+                                                    lesson.lessonTime,
+                                                    lesson.durationMinutes
+                                                )}
+                                            </td>
 
-                                    <td>
-                                        {lesson.durationMinutes} min.
-                                    </td>
+                                            <td>
+                                                {lesson.lessonType === "PRACTICAL"
+                                                    ? "Praktisk"
+                                                    : "Teori"}
+                                            </td>
 
-                                    <td>
-                                        {lesson.instructorName || lesson.instructorId}
-                                    </td>
+                                            <td>
+                                                {lesson.durationMinutes} min.
+                                            </td>
 
-                                    <td>
-                                        <button
-                                            onClick={() => editLesson(lesson)}
-                                            disabled={saving || deleting}
-                                        >
-                                            Rediger
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
+                                            <td>
+                                                {lesson.instructorName || lesson.instructorId}
+                                            </td>
 
-                            {!loading && lessons.length === 0 && !error && (
-                                <tr>
-                                    <td colSpan={7}>
-                                        Ingen køretimer fundet
-                                    </td>
-                                </tr>
-                            )}
-                        </Table>
+                                            <td>
+                                                <button
+                                                    onClick={() => editLesson(lesson)}
+                                                    disabled={saving || deleting}
+                                                >
+                                                    Rediger
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                    {!loading && lessons.length === 0 && !error && (
+                                        <tr>
+                                            <td colSpan={7}>
+                                                Ingen køretimer fundet
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </>
                 ) : (
                     <>

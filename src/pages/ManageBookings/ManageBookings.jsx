@@ -1,12 +1,6 @@
 import { useState, useEffect } from "react";
 import { getBookings, deleteBooking } from "../../api/api";
-import {
-    formatDate,
-    formatTime,
-    formatTimeRange
-} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import Table from "../../components/Table/Table";
 import styles from "./ManageBookings.module.css";
 
 function ManageBookings() {
@@ -23,6 +17,39 @@ function ManageBookings() {
             .catch(error => setError(error.message))
             .finally(() => setLoading(false));
     }, []);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date, durationMinutes) {
+        const startTime = getDateTime(date);
+        const endTime = getDateTime(date);
+
+        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+
+        const options = {
+            hour: "2-digit",
+            minute: "2-digit"
+        };
+
+        return startTime.toLocaleTimeString("da-DK", options)
+            + " - "
+            + endTime.toLocaleTimeString("da-DK", options);
+    }
+
+    function formatBookingTime(date) {
+        return getDateTime(date).toLocaleTimeString("da-DK", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
 
     async function handleCancel() {
         if (cancelling || !selectedBooking) {
@@ -66,82 +93,87 @@ function ManageBookings() {
                         <h1>Administrer bookinger</h1>
                         <p>Se og administrer bookinger</p>
 
-                        <Table
-                            className={styles.bookingsTable}
-                            columns={[
-                                "Booking",
-                                "Elev",
-                                "Dato",
-                                "Tidspunkt",
-                                "Type",
-                                "Kørelærer",
-                                "Bookingdato",
-                                "Handling"
-                            ]}
-                        >
-                            {loading && (
-                                <tr>
-                                    <td colSpan={8}>
-                                        Henter bookinger...
-                                    </td>
-                                </tr>
-                            )}
+                        <div className={styles.bookingsTable}>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Booking</th>
+                                        <th>Elev</th>
+                                        <th>Dato</th>
+                                        <th>Tidspunkt</th>
+                                        <th>Type</th>
+                                        <th>Kørelærer</th>
+                                        <th>Bookingdato</th>
+                                        <th>Handling</th>
+                                    </tr>
+                                </thead>
 
-                            {!loading && bookings.map(booking => (
-                                <tr key={booking.id}>
-                                    <td>#{booking.id}</td>
+                                <tbody>
+                                    {loading && (
+                                        <tr>
+                                            <td colSpan={8}>
+                                                Henter bookinger...
+                                            </td>
+                                        </tr>
+                                    )}
 
-                                    <td>
-                                        {booking.studentName || booking.studentId}
-                                    </td>
+                                    {!loading && bookings.map(booking => (
+                                        <tr key={booking.id}>
+                                            <td>#{booking.id}</td>
 
-                                    <td>
-                                        {formatDate(booking.lessonTime)}
-                                    </td>
+                                            <td>
+                                                {booking.studentName || booking.studentId}
+                                            </td>
 
-                                    <td>
-                                        {formatTimeRange(
-                                            booking.lessonTime,
-                                            booking.durationMinutes
-                                        )}
-                                    </td>
+                                            <td>
+                                                {formatDate(booking.lessonTime)}
+                                            </td>
 
-                                    <td>
-                                        {booking.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
+                                            <td>
+                                                {formatTime(
+                                                    booking.lessonTime,
+                                                    booking.durationMinutes
+                                                )}
+                                            </td>
 
-                                    <td>
-                                        {booking.instructorName || "Ikke tildelt"}
-                                    </td>
+                                            <td>
+                                                {booking.lessonType === "PRACTICAL"
+                                                    ? "Praktisk"
+                                                    : "Teori"}
+                                            </td>
 
-                                    <td>
-                                        {formatDate(booking.bookingTime)}
-                                    </td>
+                                            <td>
+                                                {booking.instructorName || "Ikke tildelt"}
+                                            </td>
 
-                                    <td>
-                                        <button
-                                            onClick={() => {
-                                                setMessage("");
-                                                setError("");
-                                                setSelectedBooking(booking);
-                                            }}
-                                        >
-                                            Se
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
+                                            <td>
+                                                {formatDate(booking.bookingTime)}
+                                            </td>
 
-                            {!loading && bookings.length === 0 && !error && (
-                                <tr>
-                                    <td colSpan={8}>
-                                        Ingen bookinger fundet
-                                    </td>
-                                </tr>
-                            )}
-                        </Table>
+                                            <td>
+                                                <button
+                                                    onClick={() => {
+                                                        setMessage("");
+                                                        setError("");
+                                                        setSelectedBooking(booking);
+                                                    }}
+                                                >
+                                                    Se
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                    {!loading && bookings.length === 0 && !error && (
+                                        <tr>
+                                            <td colSpan={8}>
+                                                Ingen bookinger fundet
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </>
                 ) : (
                     <>
@@ -185,7 +217,7 @@ function ManageBookings() {
                             <div className={styles.bookingRow}>
                                 <span>Tidspunkt</span>
                                 <span>
-                                    {formatTimeRange(
+                                    {formatTime(
                                         selectedBooking.lessonTime,
                                         selectedBooking.durationMinutes
                                     )}
@@ -218,7 +250,7 @@ function ManageBookings() {
                             <div className={styles.bookingRow}>
                                 <span>Bookingtidspunkt</span>
                                 <span>
-                                    {formatTime(selectedBooking.bookingTime)}
+                                    {formatBookingTime(selectedBooking.bookingTime)}
                                 </span>
                             </div>
 

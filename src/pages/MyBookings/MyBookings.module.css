@@ -25,13 +25,28 @@
     color: var(--color-error);
 }
 
+.myBookingsTable {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    min-height: 300px;
+    overflow-x: auto;
+}
+
+.myBookingsTable table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
 .myBookingsTable th,
 .myBookingsTable td {
+    padding: 16px;
     text-align: left;
     border-bottom: 1px solid var(--color-border);
 }
 
 .myBookingsTable th {
+    background-color: var(--color-secondary);
+    color: var(--color-text-muted);
     font-weight: 500;
 }
 
@@ -81,6 +96,11 @@
 
     .myBookings h1 {
         font-size: 26px;
+    }
+
+    .myBookingsTable th,
+    .myBookingsTable td {
+        padding: 12px;
     }
 
     .cancelBookingButton {

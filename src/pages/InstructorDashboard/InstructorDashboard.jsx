@@ -5,14 +5,7 @@ import {
     getLessons,
     getBookings
 } from "../../api/api";
-import {
-    getDateTime,
-    formatDate,
-    formatTimeRange
-} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import StatCard from "../../components/StatCard/StatCard";
-import Table from "../../components/Table/Table";
 import styles from "./InstructorDashboard.module.css";
 
 function InstructorDashboard() {
@@ -57,6 +50,32 @@ function InstructorDashboard() {
         return () => clearInterval(interval);
     }, []);
 
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date, durationMinutes) {
+        const startTime = getDateTime(date);
+        const endTime = getDateTime(date);
+
+        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
+
+        const options = {
+            hour: "2-digit",
+            minute: "2-digit"
+        };
+
+        return startTime.toLocaleTimeString("da-DK", options)
+            + " - "
+            + endTime.toLocaleTimeString("da-DK", options);
+    }
+
     function getStudentName(lessonId) {
         if (loadingBookings) {
             return "Henter...";
@@ -100,110 +119,124 @@ function InstructorDashboard() {
                 {bookingError && <p>{bookingError}</p>}
 
                 <div className={styles.instructorStats}>
-                    <StatCard
-                        title="Elever"
-                        value={students.length}
-                        loading={loadingStudents}
-                        error={studentError}
-                        variant="instructor"
-                    />
+                    <div className={styles.instructorStatCard}>
+                        <p>Elever</p>
+                        <h2>
+                            {loadingStudents
+                                ? "..."
+                                : studentError
+                                    ? "-"
+                                    : students.length}
+                        </h2>
+                    </div>
 
-                    <StatCard
-                        title="Køretimer"
-                        value={lessons.length}
-                        loading={loadingLessons}
-                        error={lessonError}
-                        variant="instructor"
-                    />
+                    <div className={styles.instructorStatCard}>
+                        <p>Køretimer</p>
+                        <h2>
+                            {loadingLessons
+                                ? "..."
+                                : lessonError
+                                    ? "-"
+                                    : lessons.length}
+                        </h2>
+                    </div>
 
-                    <StatCard
-                        title="Bookinger"
-                        value={bookings.length}
-                        loading={loadingBookings}
-                        error={bookingError}
-                        variant="instructor"
-                    />
+                    <div className={styles.instructorStatCard}>
+                        <p>Bookinger</p>
+                        <h2>
+                            {loadingBookings
+                                ? "..."
+                                : bookingError
+                                    ? "-"
+                                    : bookings.length}
+                        </h2>
+                    </div>
                 </div>
 
                 <h2 className={styles.instructorSectionTitle}>
                     Kommende køretimer
                 </h2>
 
-                <Table
-                    tableClassName={styles.instructorTable}
-                    columns={[
-                        "Dato",
-                        "Tid",
-                        "Type",
-                        "Elev",
-                        "Kørelærer",
-                        "Handling"
-                    ]}
-                >
-                    {loadingLessons && (
-                        <tr>
-                            <td
-                                colSpan={6}
-                                className={styles.instructorEmpty}
-                            >
-                                Henter køretimer...
-                            </td>
-                        </tr>
-                    )}
-
-                    {upcomingLessons.map(lesson => (
-                        <tr key={lesson.id}>
-                            <td>
-                                {formatDate(lesson.lessonTime)}
-                            </td>
-
-                            <td>
-                                {formatTimeRange(
-                                    lesson.lessonTime,
-                                    lesson.durationMinutes
-                                )}
-                            </td>
-
-                            <td>
-                                {lesson.lessonType === "PRACTICAL"
-                                    ? "Praktisk"
-                                    : "Teori"}
-                            </td>
-
-                            <td>
-                                {getStudentName(lesson.id)}
-                            </td>
-
-                            <td>
-                                {lesson.instructorName || lesson.instructorId}
-                            </td>
-
-                            <td>
-                                <button
-                                    className={styles.instructorButton}
-                                    onClick={() =>
-                                        navigate(`/instructor/lessons/${lesson.id}`)
-                                    }
-                                >
-                                    Se
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-
-                    {!loadingLessons &&
-                        !lessonError &&
-                        upcomingLessons.length === 0 && (
+                <div className={styles.instructorTableContainer}>
+                    <table className={styles.instructorTable}>
+                        <thead>
                             <tr>
-                                <td
-                                    colSpan={6}
-                                    className={styles.instructorEmpty}
-                                >
-                                    Ingen kommende køretimer
-                                </td>
+                                <th>Dato</th>
+                                <th>Tid</th>
+                                <th>Type</th>
+                                <th>Elev</th>
+                                <th>Kørelærer</th>
+                                <th>Handling</th>
                             </tr>
-                        )}
-                </Table>
+                        </thead>
+
+                        <tbody>
+                            {loadingLessons && (
+                                <tr>
+                                    <td
+                                        colSpan={6}
+                                        className={styles.instructorEmpty}
+                                    >
+                                        Henter køretimer...
+                                    </td>
+                                </tr>
+                            )}
+
+                            {upcomingLessons.map(lesson => (
+                                <tr key={lesson.id}>
+                                    <td>
+                                        {formatDate(lesson.lessonTime)}
+                                    </td>
+
+                                    <td>
+                                        {formatTime(
+                                            lesson.lessonTime,
+                                            lesson.durationMinutes
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        {lesson.lessonType === "PRACTICAL"
+                                            ? "Praktisk"
+                                            : "Teori"}
+                                    </td>
+
+                                    <td>
+                                        {getStudentName(lesson.id)}
+                                    </td>
+
+                                    <td>
+                                        {lesson.instructorName || lesson.instructorId}
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            className={styles.instructorButton}
+                                            onClick={() =>
+                                                navigate(`/instructor/lessons/${lesson.id}`)
+                                            }
+                                        >
+                                            Se
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+
+                            {!loadingLessons &&
+                                !lessonError &&
+                                upcomingLessons.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={6}
+                                            className={styles.instructorEmpty}
+                                        >
+                                            Ingen kommende køretimer
+                                        </td>
+                                    </tr>
+                                )}
+                        </tbody>
+                    </table>
+                </div>
             </main>
         </div>
     );

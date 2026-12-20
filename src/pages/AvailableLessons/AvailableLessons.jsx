@@ -5,13 +5,7 @@ import {
     createBooking,
     getUserId
 } from "../../api/api";
-import {
-    getDateTime,
-    formatDate,
-    formatTime
-} from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import Table from "../../components/Table/Table";
 import styles from "./AvailableLessons.module.css";
 
 function AvailableLessons() {
@@ -46,6 +40,23 @@ function AvailableLessons() {
 
         return () => clearInterval(interval);
     }, []);
+
+    function getDateTime(date) {
+        const [year, month, day, hour, minute] = date;
+
+        return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatDate(date) {
+        return getDateTime(date).toLocaleDateString("da-DK");
+    }
+
+    function formatTime(date) {
+        return getDateTime(date).toLocaleTimeString("da-DK", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
 
     function handleFilterChange(event) {
         const type = event.target.value;
@@ -148,75 +159,80 @@ function AvailableLessons() {
                             </select>
                         </div>
 
-                        <Table
-                            className={styles.lessonsTable}
-                            columns={[
-                                "ID",
-                                "Dato",
-                                "Tid",
-                                "Type",
-                                "Kørelærer",
-                                "Handling"
-                            ]}
-                        >
-                            {loading && (
-                                <tr>
-                                    <td colSpan={6}>
-                                        Henter køretimer...
-                                    </td>
-                                </tr>
-                            )}
-
-                            {!loading && filteredLessons.map(lesson => (
-                                <tr key={lesson.id}>
-                                    <td>#{lesson.id}</td>
-
-                                    <td>
-                                        {formatDate(lesson.lessonTime)}
-                                    </td>
-
-                                    <td>
-                                        {formatTime(lesson.lessonTime)}
-                                    </td>
-
-                                    <td>
-                                        {lesson.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
-
-                                    <td>
-                                        {lesson.instructorName || "Ikke tildelt"}
-                                    </td>
-
-                                    <td>
-                                        <button
-                                            className={styles.bookButton}
-                                            onClick={() => {
-                                                setSelectedLesson(lesson);
-                                                setMessage("");
-                                                setError("");
-                                            }}
-                                            disabled={booking}
-                                        >
-                                            Book
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {!loading &&
-                                filteredLessons.length === 0 &&
-                                !error && (
+                        <div className={styles.lessonsTable}>
+                            <table>
+                                <thead>
                                     <tr>
-                                        <td colSpan={6}>
-                                            {selectedType === "ALL"
-                                                ? "Ingen ledige køretimer pt."
-                                                : "Ingen køretimer matcher det valgte filter."}
-                                        </td>
+                                        <th>ID</th>
+                                        <th>Dato</th>
+                                        <th>Tid</th>
+                                        <th>Type</th>
+                                        <th>Kørelærer</th>
+                                        <th>Handling</th>
                                     </tr>
-                                )}
-                        </Table>
+                                </thead>
+
+                                <tbody>
+                                    {loading && (
+                                        <tr>
+                                            <td colSpan={6}>
+                                                Henter køretimer...
+                                            </td>
+                                        </tr>
+                                    )}
+
+                                    {!loading && filteredLessons.map(lesson => (
+                                        <tr key={lesson.id}>
+                                            <td>#{lesson.id}</td>
+
+                                            <td>
+                                                {formatDate(lesson.lessonTime)}
+                                            </td>
+
+                                            <td>
+                                                {formatTime(lesson.lessonTime)}
+                                            </td>
+
+                                            <td>
+                                                {lesson.lessonType === "PRACTICAL"
+                                                    ? "Praktisk"
+                                                    : "Teori"}
+                                            </td>
+
+                                            <td>
+                                                {lesson.instructorName || "Ikke tildelt"}
+                                            </td>
+
+                                            <td>
+                                                <button
+                                                    className={styles.bookButton}
+                                                    onClick={() => {
+                                                        setSelectedLesson(lesson);
+                                                        setMessage("");
+                                                        setError("");
+                                                    }}
+                                                    disabled={booking}
+                                                >
+                                                    Book
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                    {!loading &&
+                                        filteredLessons.length === 0 &&
+                                        !error && (
+                                            <tr>
+                                                <td colSpan={6}>
+                                                    {selectedType === "ALL"
+                                                        ? "Ingen ledige køretimer pt."
+                                                        : "Ingen køretimer matcher det valgte filter."}
+                                                </td>
+                                            </tr>
+                                        )}
+                                </tbody>
+                            </table>
+                        </div>
                     </>
                 ) : (
                     <>
