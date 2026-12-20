@@ -16,27 +16,8 @@
     margin: 0 0 28px;
 }
 
-.bookingsTable {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.bookingsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.bookingsTable th {
-    background: var(--color-secondary);
-    color: var(--color-text-muted);
-    text-align: left;
-}
-
 .bookingsTable th,
 .bookingsTable td {
-    padding: 16px;
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -110,11 +91,6 @@
 
     .manageBookings h1 {
         font-size: 26px;
-    }
-
-    .bookingsTable th,
-    .bookingsTable td {
-        padding: 12px;
     }
 
     .bookingsTable button {

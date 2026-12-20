@@ -40,27 +40,8 @@
     cursor: not-allowed;
 }
 
-.lessonsTable {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.lessonsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.lessonsTable th {
-    background: var(--color-secondary);
-    color: var(--color-text-muted);
-    text-align: left;
-}
-
 .lessonsTable th,
 .lessonsTable td {
-    padding: 16px;
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -125,11 +106,6 @@
 
     .manageLessons h1 {
         font-size: 26px;
-    }
-
-    .lessonsTable th,
-    .lessonsTable td {
-        padding: 12px;
     }
 
     .lessonForm {

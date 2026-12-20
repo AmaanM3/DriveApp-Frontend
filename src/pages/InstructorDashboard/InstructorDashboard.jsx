@@ -130,7 +130,6 @@ function InstructorDashboard() {
                 </h2>
 
                 <Table
-                    className={styles.instructorTableContainer}
                     tableClassName={styles.instructorTable}
                     columns={[
                         "Dato",
