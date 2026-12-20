@@ -12,6 +12,10 @@ function Header({ simple = false }) {
         ? "/instructor/dashboard"
         : "/student/dashboard";
 
+    const lessons = role === "instructor"
+        ? "/instructor/lessons"
+        : "/student/lessons";
+
     function onLogout() {
         handleLogout();
         navigate("/login");
@@ -36,7 +40,7 @@ function Header({ simple = false }) {
                         <NavLink to="/">Forside</NavLink>
 
                         {!simple && (
-                            <NavLink to={token ? dashboard : "/login"}>
+                            <NavLink to={token ? lessons : "/login"}>
                                 Køretimer
                             </NavLink>
                         )}

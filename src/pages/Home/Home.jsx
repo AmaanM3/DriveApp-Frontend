@@ -40,16 +40,22 @@ function Home() {
                     <FeatureCard
                         title="Book en køretime"
                         description="Find din næste ledige tid"
+                        path="/student/lessons"
+                        instructorPath="/instructor/lessons"
                     />
 
                     <FeatureCard
                         title="Se dine bookinger"
                         description="Få overblik over dit køreforløb"
+                        path="/student/bookings"
+                        instructorPath="/instructor/bookings"
                     />
 
                     <FeatureCard
                         title="Spørg AI-assistenten"
                         description="Bliv klogere på trafik og teori"
+                        path="/student/ai"
+                        instructorPath="/instructor/dashboard"
                     />
                 </div>
             </section>

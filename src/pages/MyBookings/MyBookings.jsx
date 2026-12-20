@@ -8,6 +8,7 @@ function MyBookings() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const [cancellingId, setCancellingId] = useState(null);
 
     useEffect(() => {
         getMyBookings()
@@ -45,10 +46,13 @@ function MyBookings() {
     }
 
     async function handleCancel(id) {
+        if (cancellingId !== null) return;
+
         if (!window.confirm("Vil du annullere denne booking?")) {
             return;
         }
 
+        setCancellingId(id);
         setMessage("");
         setError("");
 
@@ -62,6 +66,8 @@ function MyBookings() {
             setMessage("Booking annulleret");
         } catch (error) {
             setError(error.message);
+        } finally {
+            setCancellingId(null);
         }
     }
 
@@ -73,8 +79,17 @@ function MyBookings() {
                 <h1>Mine bookinger</h1>
                 <p>Få overblik over dine bookede køretimer</p>
 
-                {message && <p>{message}</p>}
-                {error && <p>{error}</p>}
+                {message && (
+                    <p className={styles.successMessage} role="status">
+                        {message}
+                    </p>
+                )}
+
+                {error && (
+                    <p className={styles.errorMessage} role="alert">
+                        {error}
+                    </p>
+                )}
 
                 <div className={styles.myBookingsTable}>
                     <table>
@@ -98,7 +113,7 @@ function MyBookings() {
                                 </tr>
                             )}
 
-                            {bookings.map(booking => (
+                            {!loading && bookings.map(booking => (
                                 <tr key={booking.id}>
                                     <td>
                                         {formatDate(booking.lessonTime)}
@@ -129,8 +144,11 @@ function MyBookings() {
                                         <button
                                             className={styles.cancelBookingButton}
                                             onClick={() => handleCancel(booking.id)}
+                                            disabled={cancellingId !== null}
                                         >
-                                            Annuller
+                                            {cancellingId === booking.id
+                                                ? "Annullerer..."
+                                                : "Annuller"}
                                         </button>
                                     </td>
                                 </tr>

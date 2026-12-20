@@ -137,13 +137,6 @@ function StudentProfile() {
                                     Rediger profil
                                 </button>
                             </section>
-
-                            <button
-                                className={styles.deleteAccountButton}
-                                disabled
-                            >
-                                Slet konto
-                            </button>
                         </div>
                     </>
                 ) : (
@@ -198,17 +191,6 @@ function StudentProfile() {
                                     onChange={handleChange}
                                     disabled={saving}
                                     required
-                                />
-
-                                <label htmlFor="profile-password">
-                                    Ny adgangskode
-                                </label>
-
-                                <input
-                                    id="profile-password"
-                                    type="password"
-                                    placeholder="Ikke tilgængelig"
-                                    disabled
                                 />
 
                                 <button
