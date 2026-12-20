@@ -5,6 +5,7 @@ import {
     formatTimeRange
 } from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import Table from "../../components/Table/Table";
 import styles from "./MyBookings.module.css";
 
 function MyBookings() {
@@ -67,79 +68,74 @@ function MyBookings() {
                     </p>
                 )}
 
-                <div className={styles.myBookingsTable}>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dato</th>
-                                <th>Tidspunkt</th>
-                                <th>Type</th>
-                                <th>Varighed</th>
-                                <th>Kørelærer</th>
-                                <th>Handling</th>
-                            </tr>
-                        </thead>
+                <Table
+                    className={styles.myBookingsTable}
+                    columns={[
+                        "Dato",
+                        "Tidspunkt",
+                        "Type",
+                        "Varighed",
+                        "Kørelærer",
+                        "Handling"
+                    ]}
+                >
+                    {loading && (
+                        <tr>
+                            <td colSpan={6}>
+                                Henter bookinger...
+                            </td>
+                        </tr>
+                    )}
 
-                        <tbody>
-                            {loading && (
-                                <tr>
-                                    <td colSpan={6}>
-                                        Henter bookinger...
-                                    </td>
-                                </tr>
-                            )}
+                    {!loading && bookings.map(booking => (
+                        <tr key={booking.id}>
+                            <td>
+                                {formatDate(booking.lessonTime)}
+                            </td>
 
-                            {!loading && bookings.map(booking => (
-                                <tr key={booking.id}>
-                                    <td>
-                                        {formatDate(booking.lessonTime)}
-                                    </td>
+                            <td>
+                                {formatTimeRange(
+                                    booking.lessonTime,
+                                    booking.durationMinutes
+                                )}
+                            </td>
 
-                                    <td>
-                                        {formatTimeRange(
-                                            booking.lessonTime,
-                                            booking.durationMinutes
-                                        )}
-                                    </td>
+                            <td>
+                                {booking.lessonType === "PRACTICAL"
+                                    ? "Praktisk"
+                                    : "Teori"}
+                            </td>
 
-                                    <td>
-                                        {booking.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
+                            <td>
+                                {booking.durationMinutes} min.
+                            </td>
 
-                                    <td>
-                                        {booking.durationMinutes} min.
-                                    </td>
+                            <td>
+                                {booking.instructorName || "Ikke tildelt"}
+                            </td>
 
-                                    <td>
-                                        {booking.instructorName || "Ikke tildelt"}
-                                    </td>
+                            <td>
+                                <button
+                                    className={styles.cancelBookingButton}
+                                    onClick={() => handleCancel(booking.id)}
+                                    disabled={cancellingId !== null}
+                                >
+                                    {cancellingId === booking.id
+                                        ? "Annullerer..."
+                                        : "Annuller"}
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
 
-                                    <td>
-                                        <button
-                                            className={styles.cancelBookingButton}
-                                            onClick={() => handleCancel(booking.id)}
-                                            disabled={cancellingId !== null}
-                                        >
-                                            {cancellingId === booking.id
-                                                ? "Annullerer..."
-                                                : "Annuller"}
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {!loading && bookings.length === 0 && !error && (
-                                <tr>
-                                    <td colSpan={6}>
-                                        Du har ingen bookinger
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                    {!loading && bookings.length === 0 && !error && (
+                        <tr>
+                            <td colSpan={6}>
+                                Du har ingen bookinger
+                            </td>
+                        </tr>
+                    )}
+                </Table>
             </main>
         </div>
     );

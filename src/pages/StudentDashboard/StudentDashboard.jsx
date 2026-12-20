@@ -9,6 +9,8 @@ import {
     formatTimeRange
 } from "../../utils/dateUtils";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import StatCard from "../../components/StatCard/StatCard";
+import Table from "../../components/Table/Table";
 import styles from "./StudentDashboard.module.css";
 
 function StudentDashboard() {
@@ -62,99 +64,77 @@ function StudentDashboard() {
                 {lessonError && <p>{lessonError}</p>}
 
                 <div className={styles.dashboardStats}>
-                    <div className={styles.statCard}>
-                        <h3>Kommende køretimer</h3>
-                        <strong>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : upcomingLessons.length}
-                        </strong>
-                    </div>
+                    <StatCard
+                        title="Kommende køretimer"
+                        value={upcomingLessons.length}
+                        loading={loadingBookings}
+                        error={bookingError}
+                    />
 
-                    <div className={styles.statCard}>
-                        <h3>Mine bookinger</h3>
-                        <strong>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : bookings.length}
-                        </strong>
-                    </div>
+                    <StatCard
+                        title="Mine bookinger"
+                        value={bookings.length}
+                        loading={loadingBookings}
+                        error={bookingError}
+                    />
 
-                    <div className={styles.statCard}>
-                        <h3>Ledige køretimer</h3>
-                        <strong>
-                            {loadingLessons
-                                ? "..."
-                                : lessonError
-                                    ? "-"
-                                    : futureAvailableLessons.length}
-                        </strong>
-                    </div>
+                    <StatCard
+                        title="Ledige køretimer"
+                        value={futureAvailableLessons.length}
+                        loading={loadingLessons}
+                        error={lessonError}
+                    />
                 </div>
 
                 <h2>Kommende køretimer</h2>
 
-                <div className={styles.dashboardTable}>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dato</th>
-                                <th>Tid</th>
-                                <th>Type</th>
-                                <th>Kørelærer</th>
-                            </tr>
-                        </thead>
+                <Table
+                    className={styles.dashboardTable}
+                    columns={["Dato", "Tid", "Type", "Kørelærer"]}
+                >
+                    {loadingBookings && (
+                        <tr>
+                            <td colSpan={4}>
+                                Henter køretimer...
+                            </td>
+                        </tr>
+                    )}
 
-                        <tbody>
-                            {loadingBookings && (
-                                <tr>
-                                    <td colSpan={4}>
-                                        Henter køretimer...
-                                    </td>
-                                </tr>
-                            )}
+                    {upcomingLessons.map(booking => (
+                        <tr key={booking.id}>
+                            <td>
+                                {formatDate(booking.lessonTime)}
+                            </td>
 
-                            {upcomingLessons.map(booking => (
-                                <tr key={booking.id}>
-                                    <td>
-                                        {formatDate(booking.lessonTime)}
-                                    </td>
-
-                                    <td>
-                                        {formatTimeRange(
-                                            booking.lessonTime,
-                                            booking.durationMinutes
-                                        )}
-                                    </td>
-
-                                    <td>
-                                        {booking.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
-
-                                    <td>
-                                        {booking.instructorName || "Ikke tildelt"}
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {!loadingBookings &&
-                                !bookingError &&
-                                upcomingLessons.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4}>
-                                            Du har ingen kommende køretimer
-                                        </td>
-                                    </tr>
+                            <td>
+                                {formatTimeRange(
+                                    booking.lessonTime,
+                                    booking.durationMinutes
                                 )}
-                        </tbody>
-                    </table>
-                </div>
+                            </td>
+
+                            <td>
+                                {booking.lessonType === "PRACTICAL"
+                                    ? "Praktisk"
+                                    : "Teori"}
+                            </td>
+
+                            <td>
+                                {booking.instructorName || "Ikke tildelt"}
+                            </td>
+                        </tr>
+                    ))}
+
+                    {!loadingBookings &&
+                        !bookingError &&
+                        upcomingLessons.length === 0 && (
+                            <tr>
+                                <td colSpan={4}>
+                                    Du har ingen kommende køretimer
+                                </td>
+                            </tr>
+                        )}
+                </Table>
             </main>
         </div>
     );
