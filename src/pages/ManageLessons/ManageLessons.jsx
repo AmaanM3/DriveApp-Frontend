@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router";
 import {
@@ -15,8 +14,13 @@ function ManageLessons() {
     const [lessons, setLessons] = useState([]);
     const [view, setView] = useState("list");
     const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loadedLocation, setLoadedLocation] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const location = useLocation();
+    const loading = loadedLocation !== location.key;
 
     const [formData, setFormData] = useState({
         lessonType: "",
@@ -26,9 +30,17 @@ function ManageLessons() {
     });
 
     useEffect(() => {
+        let active = true;
+
         getLessons()
             .then(data => {
+                if (!active) {
+                    return;
+                }
+
                 setLessons(data);
+                setMessage("");
+                setError("");
 
                 const lessonId = location.state?.lessonId;
 
@@ -48,14 +60,30 @@ function ManageLessons() {
                         setView("edit");
                     } else {
                         setView("list");
-                        setMessage("Køretimen blev ikke fundet");
+                        setError("Køretimen blev ikke fundet");
                     }
                 } else {
                     setView("list");
                 }
             })
-            .catch(error => setMessage(error.message));
-    }, [location.state]);
+            .catch(error => {
+                if (active) {
+                    setLessons([]);
+                    setView("list");
+                    setMessage("");
+                    setError(error.message);
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setLoadedLocation(location.key);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [location.key, location.state]);
 
     function getDateTime(date) {
         const [year, month, day, hour, minute] = date;
@@ -105,6 +133,7 @@ function ManageLessons() {
         });
 
         setMessage("");
+        setError("");
         setView("create");
     }
 
@@ -115,11 +144,16 @@ function ManageLessons() {
         });
 
         setMessage("");
+        setError("");
         setView("edit");
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
+
+        if (saving || deleting || loading) {
+            return;
+        }
 
         const lesson = {
             lessonType: formData.lessonType,
@@ -127,6 +161,10 @@ function ManageLessons() {
             durationMinutes: Number(formData.durationMinutes),
             instructorId: Number(formData.instructorId)
         };
+
+        setSaving(true);
+        setMessage("");
+        setError("");
 
         try {
             if (view === "create") {
@@ -152,14 +190,24 @@ function ManageLessons() {
 
             setView("list");
         } catch (error) {
-            setMessage(error.message);
+            setError(error.message);
+        } finally {
+            setSaving(false);
         }
     }
 
     async function handleDelete() {
+        if (saving || deleting || loading) {
+            return;
+        }
+
         if (!window.confirm("Vil du slette denne køretime?")) {
             return;
         }
+
+        setDeleting(true);
+        setMessage("");
+        setError("");
 
         try {
             await deleteLesson(formData.id);
@@ -171,7 +219,9 @@ function ManageLessons() {
             setMessage("Køretime slettet");
             setView("list");
         } catch (error) {
-            setMessage(error.message);
+            setError(error.message);
+        } finally {
+            setDeleting(false);
         }
     }
 
@@ -180,7 +230,13 @@ function ManageLessons() {
             <Sidebar role="instructor" />
 
             <main className={styles.manageLessons}>
-                {message && <p>{message}</p>}
+                {!loading && message && (
+                    <p role="status">{message}</p>
+                )}
+
+                {!loading && error && (
+                    <p role="alert">{error}</p>
+                )}
 
                 {view === "list" ? (
                     <>
@@ -190,7 +246,10 @@ function ManageLessons() {
                                 <p>Se og administrer køretimer</p>
                             </div>
 
-                            <button onClick={handleCreate}>
+                            <button
+                                onClick={handleCreate}
+                                disabled={loading || saving || deleting}
+                            >
                                 Opret køretime
                             </button>
                         </div>
@@ -210,7 +269,15 @@ function ManageLessons() {
                                 </thead>
 
                                 <tbody>
-                                    {lessons.map(lesson => (
+                                    {loading && (
+                                        <tr>
+                                            <td colSpan={7}>
+                                                Henter køretimer...
+                                            </td>
+                                        </tr>
+                                    )}
+
+                                    {!loading && lessons.map(lesson => (
                                         <tr key={lesson.id}>
                                             <td>{lesson.id}</td>
 
@@ -242,6 +309,7 @@ function ManageLessons() {
                                             <td>
                                                 <button
                                                     onClick={() => editLesson(lesson)}
+                                                    disabled={saving || deleting}
                                                 >
                                                     Rediger
                                                 </button>
@@ -249,10 +317,10 @@ function ManageLessons() {
                                         </tr>
                                     ))}
 
-                                    {lessons.length === 0 && (
+                                    {!loading && lessons.length === 0 && !error && (
                                         <tr>
                                             <td colSpan={7}>
-                                                Ingen køretimer indlæst
+                                                Ingen køretimer fundet
                                             </td>
                                         </tr>
                                     )}
@@ -270,6 +338,10 @@ function ManageLessons() {
 
                         <p>Administrer dit køreforløb</p>
 
+                        {loading && (
+                            <p role="status">Henter køretimer...</p>
+                        )}
+
                         <form
                             className={styles.lessonForm}
                             onSubmit={handleSubmit}
@@ -286,6 +358,7 @@ function ManageLessons() {
                                 name="lessonType"
                                 value={formData.lessonType}
                                 onChange={handleChange}
+                                disabled={loading || saving || deleting}
                                 required
                             >
                                 <option value="">Vælg type</option>
@@ -300,6 +373,7 @@ function ManageLessons() {
                                 name="lessonTime"
                                 value={formData.lessonTime}
                                 onChange={handleChange}
+                                disabled={loading || saving || deleting}
                                 required
                             />
 
@@ -310,6 +384,7 @@ function ManageLessons() {
                                 name="durationMinutes"
                                 value={formData.durationMinutes}
                                 onChange={handleChange}
+                                disabled={loading || saving || deleting}
                                 min="1"
                                 required
                             />
@@ -321,28 +396,43 @@ function ManageLessons() {
                                 name="instructorId"
                                 value={formData.instructorId}
                                 onChange={handleChange}
+                                disabled={loading || saving || deleting}
                                 min="1"
                                 required
                             />
 
-                            <button type="submit">
-                                {view === "create"
-                                    ? "Opret køretime"
-                                    : "Gem ændringer"}
+                            <button
+                                type="submit"
+                                disabled={loading || saving || deleting}
+                            >
+                                {saving
+                                    ? view === "create"
+                                        ? "Opretter køretime..."
+                                        : "Gemmer ændringer..."
+                                    : view === "create"
+                                        ? "Opret køretime"
+                                        : "Gem ændringer"}
                             </button>
 
                             {view === "edit" && (
                                 <button
                                     type="button"
                                     onClick={handleDelete}
+                                    disabled={loading || saving || deleting}
                                 >
-                                    Slet køretime
+                                    {deleting
+                                        ? "Sletter køretime..."
+                                        : "Slet køretime"}
                                 </button>
                             )}
 
                             <button
                                 type="button"
-                                onClick={() => setView("list")}
+                                onClick={() => {
+                                    setView("list");
+                                    setError("");
+                                }}
+                                disabled={loading || saving || deleting}
                             >
                                 Tilbage
                             </button>

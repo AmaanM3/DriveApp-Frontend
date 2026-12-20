@@ -6,12 +6,12 @@
 
 .studentDashboard h1 {
     font-size: 32px;
-    color: white;
+    color: var(--color-text);
     margin: 0 0 8px;
 }
 
 .studentDashboard > p {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     margin: 0 0 28px;
 }
 
@@ -23,15 +23,15 @@
 }
 
 .statCard {
-    background-color: #181f29;
-    border: 1px solid #354558;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
     border-radius: 0;
     padding: 22px;
 }
 
 .statCard h3 {
     font-size: 16px;
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     margin: 0 0 15px;
 }
 
@@ -42,13 +42,13 @@
 
 .studentDashboard h2 {
     font-size: 24px;
-    color: white;
+    color: var(--color-text);
     margin-bottom: 18px;
 }
 
 .dashboardTable {
-    background-color: #181f29;
-    border: 1px solid #354558;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
     border-radius: 0;
     min-height: 300px;
     overflow-x: auto;
@@ -63,17 +63,17 @@
 .dashboardTable td {
     padding: 20px;
     text-align: left;
-    border-bottom: 1px solid #354558;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .dashboardTable th {
-    background-color: #222f40;
-    color: #b6bcc5;
+    background-color: var(--color-secondary);
+    color: var(--color-text-muted);
     font-weight: 500;
 }
 
 .dashboardTable td {
-    color: white;
+    color: var(--color-text);
 }
 
 .dashboardTable tr:last-child td {
@@ -87,5 +87,32 @@
 
     .studentDashboard {
         padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .studentDashboard {
+        padding: 15px;
+    }
+
+    .studentDashboard h1 {
+        font-size: 26px;
+    }
+
+    .studentDashboard h2 {
+        font-size: 20px;
+    }
+
+    .statCard {
+        padding: 18px;
+    }
+
+    .statCard strong {
+        font-size: 36px;
+    }
+
+    .dashboardTable th,
+    .dashboardTable td {
+        padding: 12px;
     }
 }

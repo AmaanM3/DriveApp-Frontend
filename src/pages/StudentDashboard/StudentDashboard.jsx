@@ -13,6 +13,7 @@ function StudentDashboard() {
     const [lessonError, setLessonError] = useState("");
     const [loadingBookings, setLoadingBookings] = useState(true);
     const [loadingLessons, setLoadingLessons] = useState(true);
+    const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
         getAvailableLessons()
@@ -24,6 +25,14 @@ function StudentDashboard() {
             .then(data => setBookings(data))
             .catch(error => setBookingError(error.message))
             .finally(() => setLoadingBookings(false));
+    }, []);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setNow(new Date());
+        }, 60000);
+
+        return () => clearInterval(interval);
     }, []);
 
     function getDateTime(date) {
@@ -51,8 +60,6 @@ function StudentDashboard() {
             + " - "
             + endTime.toLocaleTimeString("da-DK", options);
     }
-
-    const now = new Date();
 
     const upcomingLessons = bookings
         .filter(booking => getDateTime(booking.lessonTime) > now)

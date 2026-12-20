@@ -1,7 +1,7 @@
 .header {
     display: flex;
-    background-color: #10479b;
-    color: white;
+    background-color: var(--color-primary-hover);
+    color: var(--color-text);
 }
 
 .headerLogo {
@@ -10,7 +10,7 @@
     justify-content: center;
     padding: 20px;
     min-width: 150px;
-    color: white;
+    color: var(--color-text);
     text-decoration: none;
 }
 
@@ -26,6 +26,7 @@
 
 .headerContent {
     flex: 1;
+    min-width: 0;
 }
 
 .headerTop {
@@ -40,7 +41,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #1862b5;
+    background-color: var(--color-primary);
     padding: 15px 20px;
 }
 
@@ -53,18 +54,68 @@
 
 .headerNav a {
     background-color: transparent;
-    color: white;
+    color: var(--color-text);
     text-decoration: none;
     padding: 12px;
     font-size: 16px;
-    border-radius: 8px;
+    border-radius: var(--radius-medium);
     cursor: pointer;
 }
 
 .headerNav .registerButton {
-    background-color: #10479b;
+    background-color: var(--color-primary-hover);
 }
 
 .headerNav a:hover {
     background-color: #0d3b80;
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+    }
+
+    .headerLogo {
+        align-items: center;
+        padding: 15px;
+    }
+
+    .headerTop {
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .headerNav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .navLeft,
+    .navRight {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .headerNav a {
+        padding: 10px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .headerTop {
+        display: none;
+    }
+
+    .headerLogo h1 {
+        font-size: 24px;
+    }
+
+    .headerNav {
+        flex-direction: column;
+    }
 }

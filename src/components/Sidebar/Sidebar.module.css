@@ -1,7 +1,7 @@
 .sidebar {
     width: 220px;
     flex-shrink: 0;
-    background-color: #181f29;
+    background-color: var(--color-card);
     display: flex;
     flex-direction: column;
     padding: 22px 0;
@@ -23,14 +23,14 @@
 }
 
 .sidebarNav a {
-    color: white;
+    color: var(--color-text);
     text-decoration: none;
     padding: 16px 18px;
     font-size: 15px;
 }
 
 .sidebarNav a:hover {
-    background-color: #222f40;
+    background-color: var(--color-secondary);
 }
 
 .sidebarNav a[aria-current="page"] {
@@ -39,7 +39,7 @@
 }
 
 .sidebarLogout {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     text-decoration: none;
     padding: 16px 18px;
     margin-top: auto;
@@ -47,5 +47,37 @@
 }
 
 .sidebarLogout:hover {
-    color: white;
+    color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+    :global(.student-layout) {
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 15px 0;
+    }
+
+    .sidebar h3 {
+        margin: 0 0 12px;
+    }
+
+    .sidebarNav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sidebarNav a {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+
+    .sidebarLogout {
+        margin-top: 10px;
+        padding: 12px 18px;
+    }
 }

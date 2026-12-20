@@ -2,24 +2,52 @@
     flex: 1;
     min-width: 0;
     padding: 38px;
-    background-color: #1e252f;
-    color: white;
+    background-color: var(--color-surface);
+    color: var(--color-text);
 }
 
 .availableLessons h1 {
     font-size: 32px;
-    color: white;
+    color: var(--color-text);
     margin: 0 0 8px;
 }
 
 .availableLessons > p {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
     margin: 0 0 28px;
 }
 
+.lessonFilters {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.lessonFilters label {
+    color: var(--color-text-muted);
+    font-size: 15px;
+}
+
+.lessonFilters select {
+    min-width: 200px;
+    padding: 12px 16px;
+    background-color: var(--color-card);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.lessonFilters select:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .lessonsTable {
-    background-color: #181f29;
-    border: 1px solid #354558;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
     min-height: 300px;
     overflow-x: auto;
 }
@@ -33,17 +61,17 @@
 .lessonsTable td {
     padding: 16px;
     text-align: left;
-    border-bottom: 1px solid #354558;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .lessonsTable th {
-    background-color: #222f40;
-    color: #b6bcc5;
+    background-color: var(--color-secondary);
+    color: var(--color-text-muted);
     font-weight: 500;
 }
 
 .lessonsTable td {
-    color: white;
+    color: var(--color-text);
 }
 
 .lessonsTable tr:last-child td {
@@ -51,23 +79,23 @@
 }
 
 .bookButton {
-    background-color: #1862b5;
-    color: white;
+    background-color: var(--color-primary);
+    color: var(--color-text);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     padding: 12px 30px;
     font-size: 15px;
     cursor: pointer;
 }
 
-.bookButton:hover {
-    background-color: #10479b;
+.bookButton:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
 }
 
 .bookingDetails {
     max-width: 690px;
-    background-color: #181f29;
-    border: 1px solid #354558;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
     padding: 28px;
 }
 
@@ -81,16 +109,17 @@
     grid-template-columns: 1fr 2fr;
     align-items: center;
     padding: 18px 0;
-    border-bottom: 1px solid #354558;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .bookingDetail span {
-    color: #b6bcc5;
+    color: var(--color-text-muted);
 }
 
 .bookingDetail strong {
-    color: white;
+    color: var(--color-text);
     font-weight: 500;
+    overflow-wrap: anywhere;
 }
 
 .bookingActions {
@@ -102,31 +131,33 @@
 .confirmBooking,
 .cancelBooking {
     padding: 14px;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     font-size: 16px;
-    color: white;
+    color: var(--color-text);
     cursor: pointer;
 }
 
 .confirmBooking {
     flex: 1.3;
-    background-color: #1862b5;
+    background-color: var(--color-primary);
     border: none;
-}
-
-.confirmBooking:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
 }
 
 .cancelBooking {
     flex: 1;
-    background-color: #222f40;
-    border: 1px solid #354558;
+    background-color: var(--color-secondary);
+    border: 1px solid var(--color-border);
 }
 
-.cancelBooking:hover {
-    background-color: #354558;
+.cancelBooking:hover:not(:disabled) {
+    background-color: var(--color-border);
+}
+
+.bookButton:disabled,
+.confirmBooking:disabled,
+.cancelBooking:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
@@ -136,5 +167,54 @@
 
     .bookingActions {
         flex-direction: column;
+    }
+}
+
+@media (max-width: 600px) {
+    .lessonFilters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .lessonFilters select {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .availableLessons {
+        padding: 15px;
+    }
+
+    .availableLessons h1 {
+        font-size: 26px;
+    }
+
+    .lessonsTable th,
+    .lessonsTable td {
+        padding: 12px;
+    }
+
+    .bookButton {
+        padding: 10px 18px;
+    }
+
+    .bookingDetails {
+        padding: 18px;
+    }
+
+    .bookingDetail {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .bookingDetails h2 {
+        font-size: 22px;
+    }
+
+    .bookingActions {
+        margin-top: 24px;
     }
 }

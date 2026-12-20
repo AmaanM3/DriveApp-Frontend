@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, Outlet, Navigate } from "react-router";
 import { getHealth } from "./api/api";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import Header from "./components/Header/Header";
@@ -16,6 +16,7 @@ import ManageLessons from "./pages/ManageLessons/ManageLessons";
 import ManageBookings from "./pages/ManageBookings/ManageBookings";
 import ManageStudents from "./pages/ManageStudents/ManageStudents";
 import InstructorProfile from "./pages/InstructorProfile/InstructorProfile";
+import NotFound from "./pages/NotFound/NotFound";
 
 function App() {
     useEffect(() => {
@@ -26,6 +27,8 @@ function App() {
 
     return (
         <Routes>
+            {/* Public Routes */}
+
             <Route path="/" element={
                 <>
                     <Header />
@@ -33,89 +36,54 @@ function App() {
                 </>
             } />
 
-            <Route path="/login" element={
+            <Route element={
                 <>
                     <Header simple />
-                    <Login />
+                    <Outlet />
                 </>
-            } />
+            }>
+                <Route path="login" element={<Login />} />
+                <Route path="register" element={<Register />} />
+            </Route>
 
-            <Route path="/register" element={
-                <>
-                    <Header simple />
-                    <Register />
-                </>
-            } />
+            {/* Student Routes */}
 
-            <Route path="/student/dashboard" element={
+            <Route path="/student" element={
                 <ProtectedRoute role="student">
                     <Header />
-                    <StudentDashboard />
+                    <Outlet />
                 </ProtectedRoute>
-            } />
+            }>
+                <Route index element={<Navigate to="dashboard" replace />} />
 
-            <Route path="/student/lessons" element={
-                <ProtectedRoute role="student">
-                    <Header />
-                    <AvailableLessons />
-                </ProtectedRoute>
-            } />
+                <Route path="dashboard" element={<StudentDashboard />} />
+                <Route path="lessons" element={<AvailableLessons />} />
+                <Route path="bookings" element={<MyBookings />} />
+                <Route path="ai" element={<AiAssistant />} />
+                <Route path="profile" element={<StudentProfile />} />
+            </Route>
 
-            <Route path="/student/bookings" element={
-                <ProtectedRoute role="student">
-                    <Header />
-                    <MyBookings />
-                </ProtectedRoute>
-            } />
+            {/* Instructor Routes */}
 
-            <Route path="/student/ai" element={
-                <ProtectedRoute role="student">
-                    <Header />
-                    <AiAssistant />
-                </ProtectedRoute>
-            } />
-
-            <Route path="/student/profile" element={
-                <ProtectedRoute role="student">
-                    <Header />
-                    <StudentProfile />
-                </ProtectedRoute>
-            } />
-
-            <Route path="/instructor/dashboard" element={
+            <Route path="/instructor" element={
                 <ProtectedRoute role="instructor">
                     <Header />
-                    <InstructorDashboard />
+                    <Outlet />
                 </ProtectedRoute>
-            } />
+            }>
+                <Route index element={<Navigate to="dashboard" replace />} />
 
-            <Route path="/instructor/lessons" element={
-                <ProtectedRoute role="instructor">
-                    <Header />
-                    <ManageLessons />
-                </ProtectedRoute>
-            } />
+                <Route path="dashboard" element={<InstructorDashboard />} />
+                <Route path="lessons" element={<ManageLessons />} />
+                <Route path="lessons/:lessonId" element={<ManageLessons />} />
+                <Route path="bookings" element={<ManageBookings />} />
+                <Route path="students" element={<ManageStudents />} />
+                <Route path="profile" element={<InstructorProfile />} />
+            </Route>
 
-            <Route path="/instructor/bookings" element={
-                <ProtectedRoute role="instructor">
-                    <Header />
-                    <ManageBookings />
-                </ProtectedRoute>
-            } />
+            {/* 404 Not Found */}
 
-            <Route path="/instructor/students" element={
-                <ProtectedRoute role="instructor">
-                    <Header />
-                    <ManageStudents />
-                </ProtectedRoute>
-            } />
-
-            <Route path="/instructor/profile" element={
-                <ProtectedRoute role="instructor">
-                    <Header />
-                    <InstructorProfile />
-                </ProtectedRoute>
-            } />
+            <Route path="*" element={<NotFound />} />
         </Routes>
     );
 }

@@ -5,10 +5,16 @@ import styles from "./Register.module.css";
 
 function Register() {
     const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
+
     const navigate = useNavigate();
 
     async function handleSubmit(event) {
         event.preventDefault();
+
+        if (loading) {
+            return;
+        }
 
         const formData = new FormData(event.currentTarget);
         const password = formData.get("password");
@@ -26,11 +32,16 @@ function Register() {
             password: password
         };
 
+        setLoading(true);
+        setMessage("");
+
         try {
             await registerStudent(student);
             navigate("/login");
         } catch (error) {
             setMessage(error.message);
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -61,6 +72,7 @@ function Register() {
                         type="text"
                         placeholder="Indtast dit fulde navn"
                         autoComplete="name"
+                        disabled={loading}
                         required
                     />
 
@@ -71,6 +83,7 @@ function Register() {
                         type="email"
                         placeholder="Indtast din e-mail"
                         autoComplete="email"
+                        disabled={loading}
                         required
                     />
 
@@ -81,6 +94,7 @@ function Register() {
                         type="tel"
                         placeholder="Indtast dit telefonnummer"
                         autoComplete="tel"
+                        disabled={loading}
                         required
                     />
 
@@ -91,6 +105,7 @@ function Register() {
                         type="password"
                         placeholder="Vælg en adgangskode"
                         autoComplete="new-password"
+                        disabled={loading}
                         required
                     />
 
@@ -103,14 +118,16 @@ function Register() {
                         type="password"
                         placeholder="Gentag din adgangskode"
                         autoComplete="new-password"
+                        disabled={loading}
                         required
                     />
 
                     <button
                         className={styles.registerSubmit}
                         type="submit"
+                        disabled={loading}
                     >
-                        Opret en konto
+                        {loading ? "Opretter konto..." : "Opret en konto"}
                     </button>
 
                     {message && (

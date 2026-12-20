@@ -11,6 +11,8 @@ function StudentProfile() {
     const [student, setStudent] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
     const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -21,7 +23,8 @@ function StudentProfile() {
     useEffect(() => {
         getStudent(getUserId())
             .then(data => setStudent(data))
-            .catch(error => setMessage(error.message));
+            .catch(error => setMessage(error.message))
+            .finally(() => setLoading(false));
     }, []);
 
     function handleEdit() {
@@ -45,6 +48,13 @@ function StudentProfile() {
     async function handleSubmit(event) {
         event.preventDefault();
 
+        if (saving) {
+            return;
+        }
+
+        setSaving(true);
+        setMessage("");
+
         try {
             const updatedStudent = await updateStudent(
                 getUserId(),
@@ -56,6 +66,8 @@ function StudentProfile() {
             setMessage("Profil opdateret");
         } catch (error) {
             setMessage(error.message);
+        } finally {
+            setSaving(false);
         }
     }
 
@@ -64,9 +76,14 @@ function StudentProfile() {
             <Sidebar />
 
             <main className={styles.studentProfile}>
-                {message && <p>{message}</p>}
+                {message && <p role="status">{message}</p>}
 
-                {!isEditing ? (
+                {loading ? (
+                    <>
+                        <h1>Elevprofil</h1>
+                        <p role="status">Henter profiloplysninger...</p>
+                    </>
+                ) : !isEditing ? (
                     <>
                         <h1>Elevprofil</h1>
                         <p>Dine kontooplysninger</p>
@@ -120,13 +137,6 @@ function StudentProfile() {
                                     Rediger profil
                                 </button>
                             </section>
-
-                            <button
-                                className={styles.deleteAccountButton}
-                                disabled
-                            >
-                                Slet konto
-                            </button>
                         </div>
                     </>
                 ) : (
@@ -151,6 +161,7 @@ function StudentProfile() {
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
+                                    disabled={saving}
                                     required
                                 />
 
@@ -164,6 +175,7 @@ function StudentProfile() {
                                     name="email"
                                     value={formData.email}
                                     onChange={handleChange}
+                                    disabled={saving}
                                     required
                                 />
 
@@ -177,31 +189,25 @@ function StudentProfile() {
                                     name="phoneNumber"
                                     value={formData.phoneNumber}
                                     onChange={handleChange}
+                                    disabled={saving}
                                     required
-                                />
-
-                                <label htmlFor="profile-password">
-                                    Ny adgangskode
-                                </label>
-
-                                <input
-                                    id="profile-password"
-                                    type="password"
-                                    placeholder="Ikke tilgængelig"
-                                    disabled
                                 />
 
                                 <button
                                     className={styles.profileButton}
                                     type="submit"
+                                    disabled={saving}
                                 >
-                                    Gem ændringer
+                                    {saving
+                                        ? "Gemmer ændringer..."
+                                        : "Gem ændringer"}
                                 </button>
 
                                 <button
                                     className={styles.profileBackButton}
                                     type="button"
                                     onClick={() => setIsEditing(false)}
+                                    disabled={saving}
                                 >
                                     Tilbage
                                 </button>
