@@ -1,6 +1,8 @@
+import styles from "./Table.module.css";
+
 function Table({ columns, children, className, tableClassName }) {
     return (
-        <div className={className}>
+        <div className={`${styles.container} ${className || ""}`}>
             <table className={tableClassName}>
                 <thead>
                     <tr>
@@ -10,9 +12,7 @@ function Table({ columns, children, className, tableClassName }) {
                     </tr>
                 </thead>
 
-                <tbody>
-                    {children}
-                </tbody>
+                <tbody>{children}</tbody>
             </table>
         </div>
     );

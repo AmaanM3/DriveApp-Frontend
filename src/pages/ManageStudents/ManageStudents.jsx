@@ -5,6 +5,7 @@ import {
     deleteStudent
 } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import Table from "../../components/Table/Table";
 import styles from "./ManageStudents.module.css";
 
 function ManageStudents() {
@@ -159,56 +160,46 @@ function ManageStudents() {
                         <h1>Administrer elever</h1>
                         <p>Administrer registrerede elever</p>
 
-                        <div className={styles.studentsTable}>
-                            <table>
-                                <thead>
+                        <Table
+                            className={styles.studentsTable}
+                            columns={["ID", "Navn", "E-mail", "Handling"]}
+                        >
+                            {loading && (
+                                <tr>
+                                    <td colSpan={4}>
+                                        Henter elever...
+                                    </td>
+                                </tr>
+                            )}
+
+                            {!loading && students.map(student => (
+                                <tr key={student.id}>
+                                    <td>#{student.id}</td>
+                                    <td>{student.name}</td>
+                                    <td>{student.email}</td>
+
+                                    <td>
+                                        <button
+                                            onClick={() =>
+                                                handleSelectStudent(student)
+                                            }
+                                        >
+                                            Se
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+
+                            {!loading &&
+                                students.length === 0 &&
+                                !error && (
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Navn</th>
-                                        <th>E-mail</th>
-                                        <th>Handling</th>
+                                        <td colSpan={4}>
+                                            Ingen registrerede elever
+                                        </td>
                                     </tr>
-                                </thead>
-
-                                <tbody>
-                                    {loading && (
-                                        <tr>
-                                            <td colSpan={4}>
-                                                Henter elever...
-                                            </td>
-                                        </tr>
-                                    )}
-
-                                    {!loading && students.map(student => (
-                                        <tr key={student.id}>
-                                            <td>#{student.id}</td>
-                                            <td>{student.name}</td>
-                                            <td>{student.email}</td>
-
-                                            <td>
-                                                <button
-                                                    onClick={() =>
-                                                        handleSelectStudent(student)
-                                                    }
-                                                >
-                                                    Se
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {!loading &&
-                                        students.length === 0 &&
-                                        !error && (
-                                            <tr>
-                                                <td colSpan={4}>
-                                                    Ingen registrerede elever
-                                                </td>
-                                            </tr>
-                                        )}
-                                </tbody>
-                            </table>
-                        </div>
+                                )}
+                        </Table>
                     </>
                 )}
 

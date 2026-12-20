@@ -16,27 +16,8 @@
     margin: 0 0 28px;
 }
 
-.studentsTable {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.studentsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.studentsTable th {
-    background: var(--color-secondary);
-    color: var(--color-text-muted);
-    text-align: left;
-}
-
 .studentsTable th,
 .studentsTable td {
-    padding: 16px;
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -189,11 +170,6 @@
 
     .manageStudents h1 {
         font-size: 26px;
-    }
-
-    .studentsTable th,
-    .studentsTable td {
-        padding: 12px;
     }
 
     .studentsTable button {

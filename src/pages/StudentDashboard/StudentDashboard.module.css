@@ -29,28 +29,17 @@
 }
 
 .dashboardTable {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
+    --table-padding: 20px;
     border-radius: 0;
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.dashboardTable table {
-    width: 100%;
-    border-collapse: collapse;
 }
 
 .dashboardTable th,
 .dashboardTable td {
-    padding: 20px;
     text-align: left;
     border-bottom: 1px solid var(--color-border);
 }
 
 .dashboardTable th {
-    background-color: var(--color-secondary);
-    color: var(--color-text-muted);
     font-weight: 500;
 }
 
@@ -85,8 +74,4 @@
         font-size: 20px;
     }
 
-    .dashboardTable th,
-    .dashboardTable td {
-        padding: 12px;
-    }
 }
