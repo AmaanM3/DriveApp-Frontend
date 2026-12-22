@@ -2,11 +2,7 @@ import pageStyles from "../Page.module.css";
 import { getDateTime, formatDate, formatTime } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
-import {
-    getAvailableLessons,
-    createBooking,
-    getUserId
-} from "../../api/api";
+import { getAvailableLessons, createBooking, getUserId } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./AvailableLessons.module.css";
 
@@ -20,13 +16,8 @@ function AvailableLessons() {
     const [now, setNow] = useState(() => new Date());
 
     const [searchParams, setSearchParams] = useSearchParams();
-
     const lessonType = searchParams.get("type");
-
-    const selectedType =
-        lessonType === "PRACTICAL" || lessonType === "THEORY"
-            ? lessonType
-            : "ALL";
+    const selectedType = ["PRACTICAL", "THEORY"].includes(lessonType) ? lessonType : "ALL";
 
     useEffect(() => {
         getAvailableLessons()
@@ -36,12 +27,14 @@ function AvailableLessons() {
     }, []);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setNow(new Date());
-        }, 60000);
-
+        const interval = setInterval(() => setNow(new Date()), 60000);
         return () => clearInterval(interval);
     }, []);
+
+    function clearFeedback() {
+        setMessage("");
+        setError("");
+    }
 
     function handleFilterChange(event) {
         const type = event.target.value;
@@ -59,25 +52,25 @@ function AvailableLessons() {
         });
     }
 
-    const upcomingLessons = lessons
-        .filter(lesson => getDateTime(lesson.lessonTime) > now)
-        .sort((a, b) =>
-            getDateTime(a.lessonTime) - getDateTime(b.lessonTime)
-        );
+    function handleSelectLesson(lesson) {
+        setSelectedLesson(lesson);
+        clearFeedback();
+    }
 
-    const filteredLessons = upcomingLessons.filter(
-        lesson =>
-            selectedType === "ALL" ||
-            lesson.lessonType === selectedType
-    );
+    function handleBack() {
+        setSelectedLesson(null);
+        setError("");
+    }
+
+    const filteredLessons = lessons
+        .filter(lesson => getDateTime(lesson.lessonTime) > now)
+        .filter(lesson => selectedType === "ALL" || lesson.lessonType === selectedType)
+        .sort((a, b) => getDateTime(a.lessonTime) - getDateTime(b.lessonTime));
 
     async function handleBooking() {
-        if (booking || !selectedLesson) {
-            return;
-        }
+        if (booking || !selectedLesson) return;
 
-        setMessage("");
-        setError("");
+        clearFeedback();
 
         if (getDateTime(selectedLesson.lessonTime) <= new Date()) {
             setError("Denne køretime er allerede startet.");
@@ -107,6 +100,18 @@ function AvailableLessons() {
         }
     }
 
+    const lessonStarted = selectedLesson &&
+        getDateTime(selectedLesson.lessonTime) <= now;
+
+    const lessonDetails = selectedLesson ? [
+        ["Type", selectedLesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"],
+        ["Dato", formatDate(selectedLesson.lessonTime)],
+        ["Tid", formatTime(selectedLesson.lessonTime)],
+        ["Varighed", `${selectedLesson.durationMinutes} minutter`],
+        ["Kørelærer", selectedLesson.instructorName || "Ikke tildelt"],
+        ["Elev", `#${getUserId()}`]
+    ] : [];
+
     return (
         <div className="student-layout">
             <Sidebar />
@@ -121,26 +126,16 @@ function AvailableLessons() {
                         <p>Find og book dine kommende køretimer</p>
 
                         <div className={styles.lessonFilters}>
-                            <label htmlFor="lessonType">
-                                Filtrer efter type
-                            </label>
+                            <label htmlFor="lessonType">Filtrer efter type</label>
 
                             <select
                                 id="lessonType"
                                 value={selectedType}
                                 onChange={handleFilterChange}
                             >
-                                <option value="ALL">
-                                    Alle køretimer
-                                </option>
-
-                                <option value="PRACTICAL">
-                                    Praktiske køretimer
-                                </option>
-
-                                <option value="THEORY">
-                                    Teoritimer
-                                </option>
+                                <option value="ALL">Alle køretimer</option>
+                                <option value="PRACTICAL">Praktiske køretimer</option>
+                                <option value="THEORY">Teoritimer</option>
                             </select>
                         </div>
 
@@ -148,54 +143,30 @@ function AvailableLessons() {
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Dato</th>
-                                        <th>Tid</th>
-                                        <th>Type</th>
-                                        <th>Kørelærer</th>
-                                        <th>Handling</th>
+                                        {["ID", "Dato", "Tid", "Type", "Kørelærer", "Handling"].map(title => (
+                                            <th key={title}>{title}</th>
+                                        ))}
                                     </tr>
                                 </thead>
 
                                 <tbody>
                                     {loading && (
                                         <tr>
-                                            <td colSpan={6}>
-                                                Henter køretimer...
-                                            </td>
+                                            <td colSpan={6}>Henter køretimer...</td>
                                         </tr>
                                     )}
 
                                     {!loading && filteredLessons.map(lesson => (
                                         <tr key={lesson.id}>
                                             <td>#{lesson.id}</td>
-
-                                            <td>
-                                                {formatDate(lesson.lessonTime)}
-                                            </td>
-
-                                            <td>
-                                                {formatTime(lesson.lessonTime)}
-                                            </td>
-
-                                            <td>
-                                                {lesson.lessonType === "PRACTICAL"
-                                                    ? "Praktisk"
-                                                    : "Teori"}
-                                            </td>
-
-                                            <td>
-                                                {lesson.instructorName || "Ikke tildelt"}
-                                            </td>
-
+                                            <td>{formatDate(lesson.lessonTime)}</td>
+                                            <td>{formatTime(lesson.lessonTime)}</td>
+                                            <td>{lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                                            <td>{lesson.instructorName || "Ikke tildelt"}</td>
                                             <td>
                                                 <button
                                                     className={styles.bookButton}
-                                                    onClick={() => {
-                                                        setSelectedLesson(lesson);
-                                                        setMessage("");
-                                                        setError("");
-                                                    }}
+                                                    onClick={() => handleSelectLesson(lesson)}
                                                     disabled={booking}
                                                 >
                                                     Book
@@ -204,17 +175,15 @@ function AvailableLessons() {
                                         </tr>
                                     ))}
 
-                                    {!loading &&
-                                        filteredLessons.length === 0 &&
-                                        !error && (
-                                            <tr>
-                                                <td colSpan={6}>
-                                                    {selectedType === "ALL"
-                                                        ? "Ingen ledige køretimer pt."
-                                                        : "Ingen køretimer matcher det valgte filter."}
-                                                </td>
-                                            </tr>
-                                        )}
+                                    {!loading && filteredLessons.length === 0 && !error && (
+                                        <tr>
+                                            <td colSpan={6}>
+                                                {selectedType === "ALL"
+                                                    ? "Ingen ledige køretimer pt."
+                                                    : "Ingen køretimer matcher det valgte filter."}
+                                            </td>
+                                        </tr>
+                                    )}
                                 </tbody>
                             </table>
                         </div>
@@ -227,75 +196,29 @@ function AvailableLessons() {
                         <section className={styles.bookingDetails}>
                             <h2>Køretime #{selectedLesson.id}</h2>
 
-                            <div className={styles.bookingDetail}>
-                                <span>Type</span>
-
-                                <strong>
-                                    {selectedLesson.lessonType === "PRACTICAL"
-                                        ? "Praktisk"
-                                        : "Teori"}
-                                </strong>
-                            </div>
-
-                            <div className={styles.bookingDetail}>
-                                <span>Dato</span>
-
-                                <strong>
-                                    {formatDate(selectedLesson.lessonTime)}
-                                </strong>
-                            </div>
-
-                            <div className={styles.bookingDetail}>
-                                <span>Tid</span>
-
-                                <strong>
-                                    {formatTime(selectedLesson.lessonTime)}
-                                </strong>
-                            </div>
-
-                            <div className={styles.bookingDetail}>
-                                <span>Varighed</span>
-
-                                <strong>
-                                    {selectedLesson.durationMinutes} minutter
-                                </strong>
-                            </div>
-
-                            <div className={styles.bookingDetail}>
-                                <span>Kørelærer</span>
-
-                                <strong>
-                                    {selectedLesson.instructorName || "Ikke tildelt"}
-                                </strong>
-                            </div>
-
-                            <div className={styles.bookingDetail}>
-                                <span>Elev</span>
-                                <strong>#{getUserId()}</strong>
-                            </div>
+                            {lessonDetails.map(([label, value]) => (
+                                <div key={label} className={styles.bookingDetail}>
+                                    <span>{label}</span>
+                                    <strong>{value}</strong>
+                                </div>
+                            ))}
 
                             <div className={styles.bookingActions}>
                                 <button
                                     className={styles.confirmBooking}
                                     onClick={handleBooking}
-                                    disabled={
-                                        booking ||
-                                        getDateTime(selectedLesson.lessonTime) <= now
-                                    }
+                                    disabled={booking || lessonStarted}
                                 >
                                     {booking
                                         ? "Booker køretime..."
-                                        : getDateTime(selectedLesson.lessonTime) <= now
+                                        : lessonStarted
                                             ? "Køretimen er startet"
                                             : "Bekræft booking"}
                                 </button>
 
                                 <button
                                     className={styles.cancelBooking}
-                                    onClick={() => {
-                                        setSelectedLesson(null);
-                                        setError("");
-                                    }}
+                                    onClick={handleBack}
                                     disabled={booking}
                                 >
                                     Tilbage

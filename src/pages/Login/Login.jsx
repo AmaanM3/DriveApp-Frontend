@@ -11,15 +11,12 @@ function Login() {
     const [loading, setLoading] = useState(false);
 
     const { handleLogin } = useContext(AuthContext);
-
     const navigate = useNavigate();
 
     async function handleSubmit(event) {
         event.preventDefault();
 
-        if (loading) {
-            return;
-        }
+        if (loading) return;
 
         const formData = new FormData(event.currentTarget);
         const email = formData.get("email");
@@ -30,14 +27,8 @@ function Login() {
 
         try {
             await login(email, password, role, rememberMe);
-
             handleLogin();
-
-            if (role === "student") {
-                navigate("/student/dashboard");
-            } else {
-                navigate("/instructor/dashboard");
-            }
+            navigate(`/${role}/dashboard`);
         } catch (error) {
             setMessage(error.message);
         } finally {
@@ -118,9 +109,7 @@ function Login() {
                             type="checkbox"
                             checked={rememberMe}
                             disabled={loading}
-                            onChange={(event) =>
-                                setRememberMe(event.target.checked)
-                            }
+                            onChange={event => setRememberMe(event.target.checked)}
                         />
                         Husk mig
                     </label>

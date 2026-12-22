@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
-import { getLessons, createLesson, updateLesson, deleteLesson, getUserId} from "../../api/api";
+import { getLessons, createLesson, updateLesson, deleteLesson, getUserId } from "../../api/api";
 import { formatDate, formatTimeRange } from "../../utils/lessonTime";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import pageStyles from "../Page.module.css";
@@ -35,7 +35,10 @@ function ManageLessons() {
 
     function editLesson(lesson) {
         clearFeedback();
-        setFormData({...lesson,lessonTime: formatInputDate(lesson.lessonTime)});
+        setFormData({
+            ...lesson,
+            lessonTime: formatInputDate(lesson.lessonTime)
+        });
         setView("edit");
     }
 
@@ -87,7 +90,12 @@ function ManageLessons() {
 
     function handleCreate() {
         clearFeedback();
-        setFormData({ lessonType: "", lessonTime: "",  durationMinutes: "", instructorId: getUserId() });
+        setFormData({
+            lessonType: "",
+            lessonTime: "",
+            durationMinutes: "",
+            instructorId: getUserId()
+        });
         setView("create");
     }
 
@@ -161,17 +169,17 @@ function ManageLessons() {
         showList();
     }
 
-    const fieldProps = {
-        onChange: handleChange,
-        disabled: busy,
-        required: true
-    };
+    function getSubmitText() {
+        if (creating) {
+            return action === "save"
+                ? "Opretter køretime..."
+                : "Opret køretime";
+        }
 
-    const fields = [
-        { name: "lessonTime",label: "Starttidspunkt", type: "datetime-local"},
-        { name: "durationMinutes", label: "Varighed (minutter)",type: "number",min: 1 },
-        { name: "instructorId",  label: "Kørelærer-ID", type: "number",  min: 1}
-    ];
+        return action === "save"
+            ? "Gemmer ændringer..."
+            : "Gem ændringer";
+    }
 
     return (
         <div className="student-layout">
@@ -203,6 +211,7 @@ function ManageLessons() {
                                         ))}
                                     </tr>
                                 </thead>
+
                                 <tbody>
                                     {loading && (
                                         <tr>
@@ -259,31 +268,52 @@ function ManageLessons() {
                                 id="lessonType"
                                 name="lessonType"
                                 value={formData.lessonType}
-                                {...fieldProps}
+                                onChange={handleChange}
+                                disabled={busy}
+                                required
                             >
                                 <option value="">Vælg type</option>
                                 <option value="PRACTICAL">Praktisk</option>
                                 <option value="THEORY">Teori</option>
                             </select>
 
-                            {fields.map(field => (
-                                <div key={field.name} style={{ display: "contents" }}>
-                                    <label htmlFor={field.name}>{field.label}</label>
-                                    <input
-                                        id={field.name}
-                                        name={field.name}
-                                        type={field.type}
-                                        min={field.min}
-                                        value={formData[field.name]}
-                                        {...fieldProps}
-                                    />
-                                </div>
-                            ))}
+                            <label htmlFor="lessonTime">Starttidspunkt</label>
+                            <input
+                                id="lessonTime"
+                                name="lessonTime"
+                                type="datetime-local"
+                                value={formData.lessonTime}
+                                onChange={handleChange}
+                                disabled={busy}
+                                required
+                            />
+
+                            <label htmlFor="durationMinutes">Varighed (minutter)</label>
+                            <input
+                                id="durationMinutes"
+                                name="durationMinutes"
+                                type="number"
+                                min={1}
+                                value={formData.durationMinutes}
+                                onChange={handleChange}
+                                disabled={busy}
+                                required
+                            />
+
+                            <label htmlFor="instructorId">Kørelærer-ID</label>
+                            <input
+                                id="instructorId"
+                                name="instructorId"
+                                type="number"
+                                min={1}
+                                value={formData.instructorId}
+                                onChange={handleChange}
+                                disabled={busy}
+                                required
+                            />
 
                             <button type="submit" disabled={busy}>
-                                {action === "save"
-                                    ? creating ? "Opretter køretime..." : "Gemmer ændringer..."
-                                    : creating ? "Opret køretime" : "Gem ændringer"}
+                                {getSubmitText()}
                             </button>
 
                             {!creating && (

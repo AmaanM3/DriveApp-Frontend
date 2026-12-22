@@ -1,10 +1,7 @@
 import pageStyles from "../Page.module.css";
 import { getDateTime, formatDate, formatTimeRange } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
-import {
-    getAvailableLessons,
-    getMyBookings
-} from "../../api/api";
+import { getAvailableLessons, getMyBookings } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./StudentDashboard.module.css";
 
@@ -30,22 +27,29 @@ function StudentDashboard() {
     }, []);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setNow(new Date());
-        }, 60000);
-
+        const interval = setInterval(() => setNow(new Date()), 60000);
         return () => clearInterval(interval);
     }, []);
 
     const upcomingLessons = bookings
         .filter(booking => getDateTime(booking.lessonTime) > now)
-        .sort((a, b) =>
-            getDateTime(a.lessonTime) - getDateTime(b.lessonTime)
-        );
+        .sort((a, b) => getDateTime(a.lessonTime) - getDateTime(b.lessonTime));
 
     const futureAvailableLessons = availableLessons.filter(
         lesson => getDateTime(lesson.lessonTime) > now
     );
+
+    function getStatValue(loading, error, count) {
+        if (loading) return "...";
+        if (error) return "-";
+        return count;
+    }
+
+    const stats = [
+        ["Kommende køretimer", getStatValue(loadingBookings, bookingError, upcomingLessons.length)],
+        ["Mine bookinger", getStatValue(loadingBookings, bookingError, bookings.length)],
+        ["Ledige køretimer", getStatValue(loadingLessons, lessonError, futureAvailableLessons.length)]
+    ];
 
     return (
         <div className="student-layout">
@@ -59,38 +63,12 @@ function StudentDashboard() {
                 {lessonError && <p>{lessonError}</p>}
 
                 <div className={styles.dashboardStats}>
-                    <div className={styles.statCard}>
-                        <h3>Kommende køretimer</h3>
-                        <strong>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : upcomingLessons.length}
-                        </strong>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <h3>Mine bookinger</h3>
-                        <strong>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : bookings.length}
-                        </strong>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <h3>Ledige køretimer</h3>
-                        <strong>
-                            {loadingLessons
-                                ? "..."
-                                : lessonError
-                                    ? "-"
-                                    : futureAvailableLessons.length}
-                        </strong>
-                    </div>
+                    {stats.map(([label, value]) => (
+                        <div key={label} className={styles.statCard}>
+                            <h3>{label}</h3>
+                            <strong>{value}</strong>
+                        </div>
+                    ))}
                 </div>
 
                 <h2>Kommende køretimer</h2>
@@ -99,56 +77,33 @@ function StudentDashboard() {
                     <table>
                         <thead>
                             <tr>
-                                <th>Dato</th>
-                                <th>Tid</th>
-                                <th>Type</th>
-                                <th>Kørelærer</th>
+                                {["Dato", "Tid", "Type", "Kørelærer"].map(title => (
+                                    <th key={title}>{title}</th>
+                                ))}
                             </tr>
                         </thead>
 
                         <tbody>
                             {loadingBookings && (
                                 <tr>
-                                    <td colSpan={4}>
-                                        Henter køretimer...
-                                    </td>
+                                    <td colSpan={4}>Henter køretimer...</td>
                                 </tr>
                             )}
 
                             {upcomingLessons.map(booking => (
                                 <tr key={booking.id}>
-                                    <td>
-                                        {formatDate(booking.lessonTime)}
-                                    </td>
-
-                                    <td>
-                                        {formatTimeRange(
-                                            booking.lessonTime,
-                                            booking.durationMinutes
-                                        )}
-                                    </td>
-
-                                    <td>
-                                        {booking.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
-
-                                    <td>
-                                        {booking.instructorName || "Ikke tildelt"}
-                                    </td>
+                                    <td>{formatDate(booking.lessonTime)}</td>
+                                    <td>{formatTimeRange(booking.lessonTime, booking.durationMinutes)}</td>
+                                    <td>{booking.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                                    <td>{booking.instructorName || "Ikke tildelt"}</td>
                                 </tr>
                             ))}
 
-                            {!loadingBookings &&
-                                !bookingError &&
-                                upcomingLessons.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4}>
-                                            Du har ingen kommende køretimer
-                                        </td>
-                                    </tr>
-                                )}
+                            {!loadingBookings && !bookingError && upcomingLessons.length === 0 && (
+                                <tr>
+                                    <td colSpan={4}>Du har ingen kommende køretimer</td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>

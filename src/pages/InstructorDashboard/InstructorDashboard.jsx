@@ -2,11 +2,7 @@ import pageStyles from "../Page.module.css";
 import { getDateTime, formatDate, formatTimeRange } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
-import {
-    getStudents,
-    getLessons,
-    getBookings
-} from "../../api/api";
+import { getStudents, getLessons, getBookings } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./InstructorDashboard.module.css";
 
@@ -24,7 +20,6 @@ function InstructorDashboard() {
     const [loadingBookings, setLoadingBookings] = useState(true);
 
     const [now, setNow] = useState(() => new Date());
-
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -45,42 +40,38 @@ function InstructorDashboard() {
     }, []);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setNow(new Date());
-        }, 60000);
-
+        const interval = setInterval(() => setNow(new Date()), 60000);
         return () => clearInterval(interval);
     }, []);
 
     function getStudentName(lessonId) {
-        if (loadingBookings) {
-            return "Henter...";
-        }
+        if (loadingBookings) return "Henter...";
+        if (bookingError) return "Kunne ikke hentes";
 
-        if (bookingError) {
-            return "Kunne ikke hentes";
-        }
+        const lessonBookings = bookings.filter(booking => booking.lessonId === lessonId);
 
-        const lessonBookings = bookings.filter(
-            booking => booking.lessonId === lessonId
-        );
-
-        if (lessonBookings.length === 0) {
-            return "Ikke booket";
-        }
+        if (lessonBookings.length === 0) return "Ikke booket";
 
         return lessonBookings
-            .map(booking =>
-                booking.studentName || `Elev #${booking.studentId}`
-            )
+            .map(booking => booking.studentName || `Elev #${booking.studentId}`)
             .join(", ");
     }
 
+    function getStatValue(loading, error, count) {
+        if (loading) return "...";
+        if (error) return "-";
+        return count;
+    }
+
+    const stats = [
+        ["Elever", getStatValue(loadingStudents, studentError, students.length)],
+        ["Køretimer", getStatValue(loadingLessons, lessonError, lessons.length)],
+        ["Bookinger", getStatValue(loadingBookings, bookingError, bookings.length)]
+    ];
+
     const upcomingLessons = lessons
         .filter(lesson => getDateTime(lesson.lessonTime) > now)
-        .sort((a, b) =>
-            getDateTime(a.lessonTime) - getDateTime(b.lessonTime)
-        );
+        .sort((a, b) => getDateTime(a.lessonTime) - getDateTime(b.lessonTime));
 
     return (
         <div className="student-layout">
@@ -95,38 +86,12 @@ function InstructorDashboard() {
                 {bookingError && <p>{bookingError}</p>}
 
                 <div className={styles.instructorStats}>
-                    <div className={styles.instructorStatCard}>
-                        <p>Elever</p>
-                        <h2>
-                            {loadingStudents
-                                ? "..."
-                                : studentError
-                                    ? "-"
-                                    : students.length}
-                        </h2>
-                    </div>
-
-                    <div className={styles.instructorStatCard}>
-                        <p>Køretimer</p>
-                        <h2>
-                            {loadingLessons
-                                ? "..."
-                                : lessonError
-                                    ? "-"
-                                    : lessons.length}
-                        </h2>
-                    </div>
-
-                    <div className={styles.instructorStatCard}>
-                        <p>Bookinger</p>
-                        <h2>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : bookings.length}
-                        </h2>
-                    </div>
+                    {stats.map(([label, value]) => (
+                        <div key={label} className={styles.instructorStatCard}>
+                            <p>{label}</p>
+                            <h2>{value}</h2>
+                        </div>
+                    ))}
                 </div>
 
                 <h2 className={styles.instructorSectionTitle}>
@@ -137,22 +102,16 @@ function InstructorDashboard() {
                     <table className={styles.instructorTable}>
                         <thead>
                             <tr>
-                                <th>Dato</th>
-                                <th>Tid</th>
-                                <th>Type</th>
-                                <th>Elev</th>
-                                <th>Kørelærer</th>
-                                <th>Handling</th>
+                                {["Dato", "Tid", "Type", "Elev", "Kørelærer", "Handling"].map(title => (
+                                    <th key={title}>{title}</th>
+                                ))}
                             </tr>
                         </thead>
 
                         <tbody>
                             {loadingLessons && (
                                 <tr>
-                                    <td
-                                        colSpan={6}
-                                        className={styles.instructorEmpty}
-                                    >
+                                    <td colSpan={6} className={styles.instructorEmpty}>
                                         Henter køretimer...
                                     </td>
                                 </tr>
@@ -160,37 +119,15 @@ function InstructorDashboard() {
 
                             {upcomingLessons.map(lesson => (
                                 <tr key={lesson.id}>
-                                    <td>
-                                        {formatDate(lesson.lessonTime)}
-                                    </td>
-
-                                    <td>
-                                        {formatTimeRange(
-                                            lesson.lessonTime,
-                                            lesson.durationMinutes
-                                        )}
-                                    </td>
-
-                                    <td>
-                                        {lesson.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
-
-                                    <td>
-                                        {getStudentName(lesson.id)}
-                                    </td>
-
-                                    <td>
-                                        {lesson.instructorName || lesson.instructorId}
-                                    </td>
-
+                                    <td>{formatDate(lesson.lessonTime)}</td>
+                                    <td>{formatTimeRange(lesson.lessonTime, lesson.durationMinutes)}</td>
+                                    <td>{lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                                    <td>{getStudentName(lesson.id)}</td>
+                                    <td>{lesson.instructorName || lesson.instructorId}</td>
                                     <td>
                                         <button
                                             className={styles.instructorButton}
-                                            onClick={() =>
-                                                navigate(`/instructor/lessons/${lesson.id}`)
-                                            }
+                                            onClick={() => navigate(`/instructor/lessons/${lesson.id}`)}
                                         >
                                             Se
                                         </button>
@@ -198,18 +135,13 @@ function InstructorDashboard() {
                                 </tr>
                             ))}
 
-                            {!loadingLessons &&
-                                !lessonError &&
-                                upcomingLessons.length === 0 && (
-                                    <tr>
-                                        <td
-                                            colSpan={6}
-                                            className={styles.instructorEmpty}
-                                        >
-                                            Ingen kommende køretimer
-                                        </td>
-                                    </tr>
-                                )}
+                            {!loadingLessons && !lessonError && upcomingLessons.length === 0 && (
+                                <tr>
+                                    <td colSpan={6} className={styles.instructorEmpty}>
+                                        Ingen kommende køretimer
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
