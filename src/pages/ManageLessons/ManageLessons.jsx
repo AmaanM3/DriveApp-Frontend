@@ -1,159 +1,110 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router";
-import {
-    getLessons,
-    createLesson,
-    updateLesson,
-    deleteLesson,
-    getUserId
-} from "../../api/api";
+import { useParams, useNavigate } from "react-router";
+import { getLessons, createLesson, updateLesson, deleteLesson, getUserId} from "../../api/api";
+import { formatDate, formatTimeRange } from "../../utils/lessonTime";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import pageStyles from "../Page.module.css";
 import styles from "./ManageLessons.module.css";
+
+function formatInputDate(date) {
+    const [year, month, day, hour, minute] = date;
+    const pad = number => String(number).padStart(2, "0");
+
+    return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
+}
 
 function ManageLessons() {
     const [lessons, setLessons] = useState([]);
     const [view, setView] = useState("list");
+    const [formData, setFormData] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [action, setAction] = useState("");
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
-    const [loadedLocation, setLoadedLocation] = useState(null);
-    const [saving, setSaving] = useState(false);
-    const [deleting, setDeleting] = useState(false);
 
-    const location = useLocation();
-    const loading = loadedLocation !== location.key;
+    const { lessonId } = useParams();
+    const navigate = useNavigate();
 
-    const [formData, setFormData] = useState({
-        lessonType: "",
-        lessonTime: "",
-        durationMinutes: "",
-        instructorId: ""
-    });
+    const busy = loading || action !== "";
+    const creating = view === "create";
+
+    function clearFeedback() {
+        setMessage("");
+        setError("");
+    }
+
+    function editLesson(lesson) {
+        clearFeedback();
+        setFormData({...lesson,lessonTime: formatInputDate(lesson.lessonTime)});
+        setView("edit");
+    }
 
     useEffect(() => {
         let active = true;
 
-        getLessons()
-            .then(data => {
-                if (!active) {
-                    return;
-                }
+        async function loadLessons() {
+            setLoading(true);
+
+            try {
+                const data = await getLessons();
+                if (!active) return;
 
                 setLessons(data);
-                setMessage("");
-                setError("");
+                setView("list");
 
-                const lessonId = location.state?.lessonId;
-
-                if (lessonId != null) {
-                    const selectedLesson = data.find(
-                        lesson => lesson.id === lessonId
+                if (lessonId) {
+                    const lesson = data.find(
+                        item => String(item.id) === lessonId
                     );
 
-                    if (selectedLesson) {
-                        setFormData({
-                            ...selectedLesson,
-                            lessonTime: formatInputDate(
-                                selectedLesson.lessonTime
-                            )
-                        });
-
-                        setView("edit");
+                    if (lesson) {
+                        editLesson(lesson);
                     } else {
-                        setView("list");
                         setError("Køretimen blev ikke fundet");
                     }
-                } else {
-                    setView("list");
                 }
-            })
-            .catch(error => {
-                if (active) {
-                    setLessons([]);
-                    setView("list");
-                    setMessage("");
-                    setError(error.message);
-                }
-            })
-            .finally(() => {
-                if (active) {
-                    setLoadedLocation(location.key);
-                }
-            });
+            } catch (error) {
+                if (!active) return;
+                setLessons([]);
+                setView("list");
+                setError(error.message);
+            } finally {
+                if (active) setLoading(false);
+            }
+        }
+
+        loadLessons();
 
         return () => {
             active = false;
         };
-    }, [location.key, location.state]);
+    }, [lessonId]);
 
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
-
-    function formatInputDate(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-    }
-
-    function handleChange(e) {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+    function handleChange(event) {
+        const { name, value } = event.target;
+        setFormData(previous => ({ ...previous, [name]: value }));
     }
 
     function handleCreate() {
-        setFormData({
-            lessonType: "",
-            lessonTime: "",
-            durationMinutes: "",
-            instructorId: getUserId()
-        });
-
-        setMessage("");
-        setError("");
+        clearFeedback();
+        setFormData({ lessonType: "", lessonTime: "",  durationMinutes: "", instructorId: getUserId() });
         setView("create");
     }
 
-    function editLesson(lesson) {
-        setFormData({
-            ...lesson,
-            lessonTime: formatInputDate(lesson.lessonTime)
-        });
+    function showList() {
+        setView("list");
 
-        setMessage("");
-        setError("");
-        setView("edit");
+        if (lessonId) {
+            navigate("/instructor/lessons", { replace: true });
+        }
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
+        if (busy) return;
 
-        if (saving || deleting || loading) {
-            return;
-        }
+        clearFeedback();
+        setAction("save");
 
         const lesson = {
             lessonType: formData.lessonType,
@@ -162,81 +113,73 @@ function ManageLessons() {
             instructorId: Number(formData.instructorId)
         };
 
-        setSaving(true);
-        setMessage("");
-        setError("");
-
         try {
-            if (view === "create") {
-                const newLesson = await createLesson(lesson);
-
-                setLessons(previous => [...previous, newLesson]);
-
+            if (creating) {
+                const created = await createLesson(lesson);
+                setLessons(previous => [...previous, created]);
                 setMessage("Køretime oprettet");
             } else {
-                const updatedLesson = await updateLesson(
-                    formData.id,
-                    lesson
-                );
-
+                const updated = await updateLesson(formData.id, lesson);
                 setLessons(previous => previous.map(item =>
-                    item.id === updatedLesson.id
-                        ? updatedLesson
-                        : item
+                    item.id === updated.id ? updated : item
                 ));
-
                 setMessage("Køretime opdateret");
             }
 
-            setView("list");
+            showList();
         } catch (error) {
             setError(error.message);
         } finally {
-            setSaving(false);
+            setAction("");
         }
     }
 
     async function handleDelete() {
-        if (saving || deleting || loading) {
+        if (busy || !window.confirm("Vil du slette denne køretime?")) {
             return;
         }
 
-        if (!window.confirm("Vil du slette denne køretime?")) {
-            return;
-        }
-
-        setDeleting(true);
-        setMessage("");
-        setError("");
+        clearFeedback();
+        setAction("delete");
 
         try {
             await deleteLesson(formData.id);
-
             setLessons(previous => previous.filter(
                 lesson => lesson.id !== formData.id
             ));
-
             setMessage("Køretime slettet");
-            setView("list");
+            showList();
         } catch (error) {
             setError(error.message);
         } finally {
-            setDeleting(false);
+            setAction("");
         }
     }
+
+    function handleBack() {
+        setError("");
+        showList();
+    }
+
+    const fieldProps = {
+        onChange: handleChange,
+        disabled: busy,
+        required: true
+    };
+
+    const fields = [
+        { name: "lessonTime",label: "Starttidspunkt", type: "datetime-local"},
+        { name: "durationMinutes", label: "Varighed (minutter)",type: "number",min: 1 },
+        { name: "instructorId",  label: "Kørelærer-ID", type: "number",  min: 1}
+    ];
 
     return (
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={styles.manageLessons}>
-                {!loading && message && (
-                    <p role="status">{message}</p>
-                )}
-
-                {!loading && error && (
-                    <p role="alert">{error}</p>
-                )}
+            <main className={`${pageStyles.page} ${styles.manageLessons}`}>
+                {!loading && message && <p role="status">{message}</p>}
+                {!loading && error && <p role="alert">{error}</p>}
 
                 {view === "list" ? (
                     <>
@@ -245,11 +188,7 @@ function ManageLessons() {
                                 <h1>Administrer køretimer</h1>
                                 <p>Se og administrer køretimer</p>
                             </div>
-
-                            <button
-                                onClick={handleCreate}
-                                disabled={loading || saving || deleting}
-                            >
+                            <button onClick={handleCreate} disabled={busy}>
                                 Opret køretime
                             </button>
                         </div>
@@ -258,58 +197,37 @@ function ManageLessons() {
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Dato</th>
-                                        <th>Tidspunkt</th>
-                                        <th>Type</th>
-                                        <th>Varighed</th>
-                                        <th>Kørelærer</th>
-                                        <th>Handling</th>
+                                        {["ID", "Dato", "Tidspunkt", "Type",
+                                            "Varighed", "Kørelærer", "Handling"].map(title => (
+                                            <th key={title}>{title}</th>
+                                        ))}
                                     </tr>
                                 </thead>
-
                                 <tbody>
                                     {loading && (
                                         <tr>
-                                            <td colSpan={7}>
-                                                Henter køretimer...
-                                            </td>
+                                            <td colSpan={7}>Henter køretimer...</td>
                                         </tr>
                                     )}
 
                                     {!loading && lessons.map(lesson => (
                                         <tr key={lesson.id}>
                                             <td>{lesson.id}</td>
-
-                                            <td>
-                                                {formatDate(lesson.lessonTime)}
-                                            </td>
-
-                                            <td>
-                                                {formatTime(
-                                                    lesson.lessonTime,
-                                                    lesson.durationMinutes
-                                                )}
-                                            </td>
-
+                                            <td>{formatDate(lesson.lessonTime)}</td>
+                                            <td>{formatTimeRange(
+                                                lesson.lessonTime,
+                                                lesson.durationMinutes
+                                            )}</td>
                                             <td>
                                                 {lesson.lessonType === "PRACTICAL"
-                                                    ? "Praktisk"
-                                                    : "Teori"}
+                                                    ? "Praktisk" : "Teori"}
                                             </td>
-
-                                            <td>
-                                                {lesson.durationMinutes} min.
-                                            </td>
-
-                                            <td>
-                                                {lesson.instructorName || lesson.instructorId}
-                                            </td>
-
+                                            <td>{lesson.durationMinutes} min.</td>
+                                            <td>{lesson.instructorName || lesson.instructorId}</td>
                                             <td>
                                                 <button
                                                     onClick={() => editLesson(lesson)}
-                                                    disabled={saving || deleting}
+                                                    disabled={busy}
                                                 >
                                                     Rediger
                                                 </button>
@@ -317,11 +235,9 @@ function ManageLessons() {
                                         </tr>
                                     ))}
 
-                                    {!loading && lessons.length === 0 && !error && (
+                                    {!loading && !error && lessons.length === 0 && (
                                         <tr>
-                                            <td colSpan={7}>
-                                                Ingen køretimer fundet
-                                            </td>
+                                            <td colSpan={7}>Ingen køretimer fundet</td>
                                         </tr>
                                     )}
                                 </tbody>
@@ -330,109 +246,61 @@ function ManageLessons() {
                     </>
                 ) : (
                     <>
-                        <h1>
-                            {view === "create"
-                                ? "Opret køretime"
-                                : "Rediger køretime"}
-                        </h1>
-
+                        <h1>{creating ? "Opret køretime" : "Rediger køretime"}</h1>
                         <p>Administrer dit køreforløb</p>
 
-                        {loading && (
-                            <p role="status">Henter køretimer...</p>
-                        )}
+                        {loading && <p role="status">Henter køretimer...</p>}
 
-                        <form
-                            className={styles.lessonForm}
-                            onSubmit={handleSubmit}
-                        >
-                            <h2>
-                                {view === "create"
-                                    ? "Ny køretime"
-                                    : "Opdater køretime"}
-                            </h2>
+                        <form className={styles.lessonForm} onSubmit={handleSubmit}>
+                            <h2>{creating ? "Ny køretime" : "Opdater køretime"}</h2>
 
-                            <label>Lektionstype</label>
-
+                            <label htmlFor="lessonType">Lektionstype</label>
                             <select
+                                id="lessonType"
                                 name="lessonType"
                                 value={formData.lessonType}
-                                onChange={handleChange}
-                                disabled={loading || saving || deleting}
-                                required
+                                {...fieldProps}
                             >
                                 <option value="">Vælg type</option>
                                 <option value="PRACTICAL">Praktisk</option>
                                 <option value="THEORY">Teori</option>
                             </select>
 
-                            <label>Starttidspunkt</label>
+                            {fields.map(field => (
+                                <div key={field.name} style={{ display: "contents" }}>
+                                    <label htmlFor={field.name}>{field.label}</label>
+                                    <input
+                                        id={field.name}
+                                        name={field.name}
+                                        type={field.type}
+                                        min={field.min}
+                                        value={formData[field.name]}
+                                        {...fieldProps}
+                                    />
+                                </div>
+                            ))}
 
-                            <input
-                                type="datetime-local"
-                                name="lessonTime"
-                                value={formData.lessonTime}
-                                onChange={handleChange}
-                                disabled={loading || saving || deleting}
-                                required
-                            />
-
-                            <label>Varighed (minutter)</label>
-
-                            <input
-                                type="number"
-                                name="durationMinutes"
-                                value={formData.durationMinutes}
-                                onChange={handleChange}
-                                disabled={loading || saving || deleting}
-                                min="1"
-                                required
-                            />
-
-                            <label>Kørelærer-ID</label>
-
-                            <input
-                                type="number"
-                                name="instructorId"
-                                value={formData.instructorId}
-                                onChange={handleChange}
-                                disabled={loading || saving || deleting}
-                                min="1"
-                                required
-                            />
-
-                            <button
-                                type="submit"
-                                disabled={loading || saving || deleting}
-                            >
-                                {saving
-                                    ? view === "create"
-                                        ? "Opretter køretime..."
-                                        : "Gemmer ændringer..."
-                                    : view === "create"
-                                        ? "Opret køretime"
-                                        : "Gem ændringer"}
+                            <button type="submit" disabled={busy}>
+                                {action === "save"
+                                    ? creating ? "Opretter køretime..." : "Gemmer ændringer..."
+                                    : creating ? "Opret køretime" : "Gem ændringer"}
                             </button>
 
-                            {view === "edit" && (
+                            {!creating && (
                                 <button
                                     type="button"
                                     onClick={handleDelete}
-                                    disabled={loading || saving || deleting}
+                                    disabled={busy}
                                 >
-                                    {deleting
-                                        ? "Sletter køretime..."
-                                        : "Slet køretime"}
+                                    {action === "delete"
+                                        ? "Sletter køretime..." : "Slet køretime"}
                                 </button>
                             )}
 
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setView("list");
-                                    setError("");
-                                }}
-                                disabled={loading || saving || deleting}
+                                onClick={handleBack}
+                                disabled={busy}
                             >
                                 Tilbage
                             </button>

@@ -1,13 +1,5 @@
-.studentDashboard {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
-}
-
 .studentDashboard h1 {
-    font-size: 32px;
     color: var(--color-text);
-    margin: 0 0 8px;
 }
 
 .studentDashboard > p {
@@ -85,20 +77,9 @@
         grid-template-columns: 1fr;
     }
 
-    .studentDashboard {
-        padding: 20px;
-    }
 }
 
 @media (max-width: 480px) {
-    .studentDashboard {
-        padding: 15px;
-    }
-
-    .studentDashboard h1 {
-        font-size: 26px;
-    }
-
     .studentDashboard h2 {
         font-size: 20px;
     }

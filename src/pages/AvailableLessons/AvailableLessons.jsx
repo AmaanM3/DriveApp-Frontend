@@ -1,3 +1,5 @@
+import pageStyles from "../Page.module.css";
+import { getDateTime, formatDate, formatTime } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import {
@@ -40,23 +42,6 @@ function AvailableLessons() {
 
         return () => clearInterval(interval);
     }, []);
-
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date) {
-        return getDateTime(date).toLocaleTimeString("da-DK", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
 
     function handleFilterChange(event) {
         const type = event.target.value;
@@ -126,7 +111,7 @@ function AvailableLessons() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.availableLessons}>
+            <main className={`${pageStyles.page} ${styles.availableLessons}`}>
                 {message && <p role="status">{message}</p>}
                 {error && <p role="alert">{error}</p>}
 

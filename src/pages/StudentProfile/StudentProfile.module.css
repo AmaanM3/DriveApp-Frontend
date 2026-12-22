@@ -1,14 +1,6 @@
 .studentProfile {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background-color: var(--color-surface);
     color: var(--color-text);
-}
-
-.studentProfile h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .studentProfile > p {
@@ -142,21 +134,7 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 900px) {
-    .studentProfile {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .studentProfile {
-        padding: 15px;
-    }
-
-    .studentProfile h1 {
-        font-size: 26px;
-    }
-
     .profileCard,
     .profileEditCard {
         padding: 18px;

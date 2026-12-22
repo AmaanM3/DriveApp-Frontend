@@ -1,15 +1,10 @@
 .availableLessons {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background-color: var(--color-surface);
     color: var(--color-text);
 }
 
 .availableLessons h1 {
-    font-size: 32px;
     color: var(--color-text);
-    margin: 0 0 8px;
 }
 
 .availableLessons > p {
@@ -161,10 +156,6 @@
 }
 
 @media (max-width: 900px) {
-    .availableLessons {
-        padding: 20px;
-    }
-
     .bookingActions {
         flex-direction: column;
     }
@@ -184,14 +175,6 @@
 }
 
 @media (max-width: 480px) {
-    .availableLessons {
-        padding: 15px;
-    }
-
-    .availableLessons h1 {
-        font-size: 26px;
-    }
-
     .lessonsTable th,
     .lessonsTable td {
         padding: 12px;

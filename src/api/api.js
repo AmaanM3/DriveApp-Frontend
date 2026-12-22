@@ -1,40 +1,24 @@
 const BASE_URL = "/api";
 
-// ====================
 // Token and Storage
-// ====================
 
-export function getToken() {
-    return sessionStorage.getItem("token") || localStorage.getItem("token");
+function getStoredValue(key) {
+    return sessionStorage.getItem(key) || localStorage.getItem(key);
 }
 
-export function getRole() {
-    return sessionStorage.getItem("role") || localStorage.getItem("role");
-}
+export const getToken = () => getStoredValue("token");
+export const getRole = () => getStoredValue("role");
 
 export function decodeToken(token) {
     if (!token) return null;
 
     try {
         const parts = token.split(".");
-
         if (parts.length !== 3) return null;
 
-        const base64 = parts[1]
-            .replace(/-/g, "+")
-            .replace(/_/g, "/");
+        const base64 = parts[1].replaceAll("-", "+").replaceAll("_", "/");
 
-        const padded = base64.padEnd(
-            Math.ceil(base64.length / 4) * 4,
-            "="
-        );
-
-        const bytes = Uint8Array.from(
-            atob(padded),
-            character => character.charCodeAt(0)
-        );
-
-        return JSON.parse(new TextDecoder().decode(bytes));
+        return JSON.parse(atob(base64));
     } catch {
         return null;
     }
@@ -42,36 +26,24 @@ export function decodeToken(token) {
 
 export function getTokenExpiration(token = getToken()) {
     const payload = decodeToken(token);
-
-    if (!payload || !Number.isFinite(payload.exp)) return null;
-
-    return payload.exp * 1000;
+    return Number.isFinite(payload?.exp) ? payload.exp * 1000 : null;
 }
 
 export function isTokenExpired(token = getToken()) {
     const expiration = getTokenExpiration(token);
-
     return expiration === null || expiration <= Date.now();
 }
 
 export function getUserId() {
-    const payload = decodeToken(getToken());
-
-    if (!payload) return null;
-
-    const userId = Number(payload.sub);
-
-    return Number.isSafeInteger(userId) && userId > 0
-        ? userId
-        : null;
+    const userId = Number(decodeToken(getToken())?.sub);
+    return Number.isSafeInteger(userId) && userId > 0 ? userId : null;
 }
 
 export function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("role");
+    [localStorage, sessionStorage].forEach(storage => {
+        storage.removeItem("token");
+        storage.removeItem("role");
+    });
 }
 
 export function expireSession() {
@@ -79,31 +51,21 @@ export function expireSession() {
     window.dispatchEvent(new Event("auth:expired"));
 }
 
-// ====================
 // Centralized API
-// ====================
 
-async function apiRequest(
-    endpoint,
-    {
-        method = "GET",
-        body,
-        authenticated = true,
-        errorMessage = "Der opstod en serverfejl"
-    } = {}
-) {
+async function apiRequest(endpoint, {
+    method = "GET",
+    body,
+    authenticated = true,
+    errorMessage = "Der opstod en serverfejl"
+} = {}) {
     const headers = {};
-    let token = null;
+    const token = authenticated ? getToken() : null;
 
     if (authenticated) {
-        token = getToken();
-
         if (!token || isTokenExpired(token)) {
             expireSession();
-
-            throw new Error(
-                "Din session er udløbet. Log ind igen."
-            );
+            throw new Error("Din session er udløbet. Log ind igen.");
         }
 
         headers.Authorization = `Bearer ${token}`;
@@ -116,25 +78,16 @@ async function apiRequest(
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         method,
         headers,
-        ...(body !== undefined && {
-            body: JSON.stringify(body)
-        })
+        ...(body !== undefined && { body: JSON.stringify(body) })
     });
 
     if (authenticated && response.status === 401) {
-        if (getToken() === token) {
-            expireSession();
-        }
-
-        throw new Error(
-            "Din session er udløbet eller ugyldig. Log ind igen."
-        );
+        if (getToken() === token) expireSession();
+        throw new Error("Din session er udløbet eller ugyldig. Log ind igen.");
     }
 
     if (authenticated && response.status === 403) {
-        throw new Error(
-            "Du har ikke adgang til denne handling."
-        );
+        throw new Error("Du har ikke adgang til denne handling.");
     }
 
     if (!response.ok) {
@@ -148,49 +101,46 @@ async function apiRequest(
     return response.json();
 }
 
-// ====================
+// HTTP methods
+
+const get = (endpoint, errorMessage, authenticated = true) =>
+    apiRequest(endpoint, { errorMessage, authenticated });
+
+const post = (endpoint, body, errorMessage, authenticated = true) =>
+    apiRequest(endpoint, { method: "POST", body, errorMessage, authenticated });
+
+const put = (endpoint, body, errorMessage) =>
+    apiRequest(endpoint, { method: "PUT", body, errorMessage });
+
+const remove = (endpoint, errorMessage) =>
+    apiRequest(endpoint, { method: "DELETE", errorMessage });
+
 // Health
-// ====================
 
-export async function getHealth() {
-    return apiRequest("/health", {
-        authenticated: false,
-        errorMessage: "Backend svarer ikke"
-    });
-}
+export const getHealth = () =>
+    get("/health", "Backend svarer ikke", false);
 
-// ====================
 // Authentication
-// ====================
 
-export async function login(
-    email,
-    password,
-    role,
-    rememberMe = true
-) {
+export async function login(email, password, role, rememberMe = true) {
     const endpoint = role === "student"
         ? "/students/login"
         : "/instructors/login";
 
-    const data = await apiRequest(endpoint, {
-        method: "POST",
-        body: { email, password },
-        authenticated: false,
-        errorMessage: "Forkert login eller serverfejl"
-    });
+    const data = await post(
+        endpoint,
+        { email, password },
+        "Forkert login eller serverfejl",
+        false
+    );
 
     if (!data.token || isTokenExpired(data.token)) {
-        throw new Error(
-            "Serveren returnerede et ugyldigt eller udløbet token."
-        );
+        throw new Error("Serveren returnerede et ugyldigt eller udløbet token.");
     }
 
     logout();
 
-    const storage = rememberMe
-        ? localStorage
-        : sessionStorage;
+    const storage = rememberMe ? localStorage : sessionStorage;
 
     storage.setItem("token", data.token);
     storage.setItem("role", role);
@@ -198,142 +148,60 @@ export async function login(
     return data;
 }
 
-export async function registerStudent(student) {
-    return apiRequest("/students", {
-        method: "POST",
-        body: student,
-        authenticated: false,
-        errorMessage: "Kunne ikke oprette bruger"
-    });
-}
+export const registerStudent = student =>
+    post("/students", student, "Kunne ikke oprette bruger", false);
 
-// ====================
 // Lessons
-// ====================
 
-export async function getAvailableLessons() {
-    return apiRequest("/lessons/available", {
-        errorMessage: "Kunne ikke hente køretimer"
-    });
-}
+export const getAvailableLessons = () =>
+    get("/lessons/available", "Kunne ikke hente køretimer");
 
-export async function getLessons() {
-    return apiRequest("/lessons", {
-        errorMessage: "Kunne ikke hente køretimer"
-    });
-}
+export const getLessons = () =>
+    get("/lessons", "Kunne ikke hente køretimer");
 
-export async function createLesson(lesson) {
-    return apiRequest("/lessons", {
-        method: "POST",
-        body: lesson,
-        errorMessage: "Kunne ikke oprette køretime"
-    });
-}
+export const createLesson = lesson =>
+    post("/lessons", lesson, "Kunne ikke oprette køretime");
 
-export async function updateLesson(id, lesson) {
-    return apiRequest(`/lessons/${id}`, {
-        method: "PUT",
-        body: lesson,
-        errorMessage: "Kunne ikke opdatere køretime"
-    });
-}
+export const updateLesson = (id, lesson) =>
+    put(`/lessons/${id}`, lesson, "Kunne ikke opdatere køretime");
 
-export async function deleteLesson(id) {
-    return apiRequest(`/lessons/${id}`, {
-        method: "DELETE",
-        errorMessage: "Kunne ikke slette køretime"
-    });
-}
+export const deleteLesson = id =>
+    remove(`/lessons/${id}`, "Kunne ikke slette køretime");
 
-// ====================
 // Bookings
-// ====================
 
-export async function createBooking(booking) {
-    return apiRequest("/bookings", {
-        method: "POST",
-        body: booking,
-        errorMessage: "Kunne ikke gennemføre booking"
-    });
-}
+export const createBooking = booking =>
+    post("/bookings", booking, "Kunne ikke gennemføre booking");
 
-export async function getBookings() {
-    return apiRequest("/bookings", {
-        errorMessage: "Kunne ikke hente bookinger"
-    });
-}
+export const getBookings = () =>
+    get("/bookings", "Kunne ikke hente bookinger");
 
-export async function getMyBookings() {
-    return apiRequest("/bookings/me", {
-        errorMessage: "Kunne ikke hente dine bookinger"
-    });
-}
+export const getMyBookings = () =>
+    get("/bookings/me", "Kunne ikke hente dine bookinger");
 
-export async function deleteBooking(id) {
-    return apiRequest(`/bookings/${id}`, {
-        method: "DELETE",
-        errorMessage: "Kunne ikke annullere booking"
-    });
-}
+export const deleteBooking = id =>
+    remove(`/bookings/${id}`, "Kunne ikke annullere booking");
 
-// ====================
 // Students
-// ====================
 
-export async function getStudents() {
-    return apiRequest("/students", {
-        errorMessage: "Kunne ikke hente elever"
-    });
-}
+export const getStudents = () =>
+    get("/students", "Kunne ikke hente elever");
 
-export async function getStudent(id) {
-    return apiRequest(`/students/${id}`, {
-        errorMessage: "Kunne ikke hente elevprofil"
-    });
-}
+export const getStudent = id =>
+    get(`/students/${id}`, "Kunne ikke hente elevprofil");
 
-export async function updateStudent(id, student) {
-    return apiRequest(`/students/${id}`, {
-        method: "PUT",
-        body: student,
-        errorMessage: "Kunne ikke opdatere elevprofil"
-    });
-}
+export const updateStudent = (id, student) =>
+    put(`/students/${id}`, student, "Kunne ikke opdatere elevprofil");
 
-export async function deleteStudent(id) {
-    return apiRequest(`/students/${id}`, {
-        method: "DELETE",
-        errorMessage: "Kunne ikke slette eleven"
-    });
-}
+export const deleteStudent = id =>
+    remove(`/students/${id}`, "Kunne ikke slette eleven");
 
-// ====================
 // Instructors
-// ====================
 
-export async function getInstructor(id) {
-    return apiRequest(`/instructors/${id}`, {
-        errorMessage: "Kunne ikke hente kørelærerprofil"
-    });
-}
+export const getInstructor = id =>
+    get(`/instructors/${id}`, "Kunne ikke hente kørelærerprofil");
 
-export async function updateInstructor(id, instructor) {
-    return apiRequest(`/instructors/${id}`, {
-        method: "PUT",
-        body: instructor,
-        errorMessage: "Kunne ikke opdatere kørelærerprofil"
-    });
-}
-
-// ====================
 // AI Assistant
-// ====================
 
-export async function askAi(question) {
-    return apiRequest("/ai/driving-advice", {
-        method: "POST",
-        body: { question },
-        errorMessage: "Kunne ikke få svar fra AI-assistenten"
-    });
-}
+export const askAi = question =>
+    post("/ai/driving-advice", { question }, "Kunne ikke få svar fra AI-assistenten");

@@ -1,14 +1,6 @@
 .manageLessons {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background: var(--color-surface);
     color: var(--color-text);
-}
-
-.manageLessons h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .manageLessons p {
@@ -107,10 +99,6 @@
 }
 
 @media (max-width: 900px) {
-    .manageLessons {
-        padding: 20px;
-    }
-
     .lessonsHeader {
         flex-direction: column;
         gap: 16px;
@@ -119,14 +107,6 @@
 }
 
 @media (max-width: 480px) {
-    .manageLessons {
-        padding: 15px;
-    }
-
-    .manageLessons h1 {
-        font-size: 26px;
-    }
-
     .lessonsTable th,
     .lessonsTable td {
         padding: 12px;

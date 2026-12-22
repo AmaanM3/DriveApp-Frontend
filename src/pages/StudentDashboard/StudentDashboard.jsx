@@ -1,3 +1,5 @@
+import pageStyles from "../Page.module.css";
+import { getDateTime, formatDate, formatTimeRange } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
 import {
     getAvailableLessons,
@@ -35,32 +37,6 @@ function StudentDashboard() {
         return () => clearInterval(interval);
     }, []);
 
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
-
     const upcomingLessons = bookings
         .filter(booking => getDateTime(booking.lessonTime) > now)
         .sort((a, b) =>
@@ -75,7 +51,7 @@ function StudentDashboard() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.studentDashboard}>
+            <main className={`${pageStyles.page} ${styles.studentDashboard}`}>
                 <h1>Elevoversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
 
@@ -146,7 +122,7 @@ function StudentDashboard() {
                                     </td>
 
                                     <td>
-                                        {formatTime(
+                                        {formatTimeRange(
                                             booking.lessonTime,
                                             booking.durationMinutes
                                         )}

@@ -1,3 +1,5 @@
+import pageStyles from "../Page.module.css";
+import { getDateTime, formatDate, formatTimeRange } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import {
@@ -50,32 +52,6 @@ function InstructorDashboard() {
         return () => clearInterval(interval);
     }, []);
 
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
-
     function getStudentName(lessonId) {
         if (loadingBookings) {
             return "Henter...";
@@ -110,7 +86,7 @@ function InstructorDashboard() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={styles.instructorDashboard}>
+            <main className={`${pageStyles.page} ${styles.instructorDashboard}`}>
                 <h1>Kørelæreroversigt</h1>
                 <p>Få overblik over elever, køretimer og bookinger</p>
 
@@ -189,7 +165,7 @@ function InstructorDashboard() {
                                     </td>
 
                                     <td>
-                                        {formatTime(
+                                        {formatTimeRange(
                                             lesson.lessonTime,
                                             lesson.durationMinutes
                                         )}

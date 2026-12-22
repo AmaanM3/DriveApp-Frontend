@@ -1,14 +1,6 @@
 .aiAssistant {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background-color: var(--color-surface);
     color: var(--color-text);
-}
-
-.aiAssistant h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .aiAssistant > p {
@@ -117,24 +109,12 @@
 }
 
 @media (max-width: 900px) {
-    .aiAssistant {
-        padding: 20px;
-    }
-
     .aiForm button {
         width: 90px;
     }
 }
 
 @media (max-width: 480px) {
-    .aiAssistant {
-        padding: 15px;
-    }
-
-    .aiAssistant h1 {
-        font-size: 26px;
-    }
-
     .aiConversation {
         height: 500px;
         padding: 15px;

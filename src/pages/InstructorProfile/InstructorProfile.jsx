@@ -1,3 +1,4 @@
+import pageStyles from "../Page.module.css";
 import { useState, useEffect } from "react";
 import { getInstructor, getUserId } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -19,7 +20,7 @@ function InstructorProfile() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={styles.instructorProfile}>
+            <main className={`${pageStyles.page} ${styles.instructorProfile}`}>
                 <h1>Kørelærerprofil</h1>
                 <p>Dine kontooplysninger</p>
 

@@ -1,3 +1,4 @@
+import pageStyles from "../Page.module.css";
 import { useState } from "react";
 import { askAi } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -55,7 +56,7 @@ function AiAssistant() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.aiAssistant}>
+            <main className={`${pageStyles.page} ${styles.aiAssistant}`}>
                 <h1>AI-køreassistent</h1>
                 <p>Stil spørgsmål om kørsel og trafikregler</p>
 

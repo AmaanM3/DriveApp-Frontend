@@ -1,14 +1,6 @@
 .instructorDashboard {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background-color: var(--color-surface);
     color: var(--color-text);
-}
-
-.instructorDashboard h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .instructorDashboard > p {
@@ -100,24 +92,12 @@
 }
 
 @media (max-width: 900px) {
-    .instructorDashboard {
-        padding: 20px;
-    }
-
     .instructorStats {
         grid-template-columns: 1fr;
     }
 }
 
 @media (max-width: 480px) {
-    .instructorDashboard {
-        padding: 15px;
-    }
-
-    .instructorDashboard h1 {
-        font-size: 26px;
-    }
-
     .instructorStatCard {
         padding: 18px;
         min-height: 110px;

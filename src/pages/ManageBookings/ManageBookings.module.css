@@ -1,14 +1,6 @@
 .manageBookings {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background: var(--color-surface);
     color: var(--color-text);
-}
-
-.manageBookings h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .manageBookings p {
@@ -97,21 +89,7 @@
     margin-top: 24px;
 }
 
-@media (max-width: 900px) {
-    .manageBookings {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .manageBookings {
-        padding: 15px;
-    }
-
-    .manageBookings h1 {
-        font-size: 26px;
-    }
-
     .bookingsTable th,
     .bookingsTable td {
         padding: 12px;

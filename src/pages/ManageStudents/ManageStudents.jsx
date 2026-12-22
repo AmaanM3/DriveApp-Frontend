@@ -1,9 +1,7 @@
+import pageStyles from "../Page.module.css";
+import StudentFields from "../../components/StudentFields/StudentFields";
 import { useState, useEffect } from "react";
-import {
-    getStudents,
-    updateStudent,
-    deleteStudent
-} from "../../api/api";
+import { getStudents, updateStudent, deleteStudent } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./ManageStudents.module.css";
 
@@ -13,15 +11,11 @@ function ManageStudents() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
-    const [deleting, setDeleting] = useState(false);
+    const [action, setAction] = useState("");
     const [isEditing, setIsEditing] = useState(false);
+    const [formData, setFormData] = useState({name: "",email: "", phoneNumber: "" });
 
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        phoneNumber: ""
-    });
+    const busy = action !== "";
 
     useEffect(() => {
         getStudents()
@@ -30,11 +24,15 @@ function ManageStudents() {
             .finally(() => setLoading(false));
     }, []);
 
-    function handleSelectStudent(student) {
-        setSelectedStudent(student);
+    function clearFeedback() {
         setMessage("");
         setError("");
+    }
+
+    function handleSelectStudent(student) {
+        setSelectedStudent(student);
         setIsEditing(false);
+        clearFeedback();
     }
 
     function handleEdit() {
@@ -43,56 +41,38 @@ function ManageStudents() {
             email: selectedStudent.email || "",
             phoneNumber: selectedStudent.phoneNumber || ""
         });
-
-        setMessage("");
-        setError("");
+        clearFeedback();
         setIsEditing(true);
     }
 
     function handleChange(event) {
         const { name, value } = event.target;
-
-        setFormData(previous => ({
-            ...previous,
-            [name]: value
-        }));
+        setFormData(previous => ({ ...previous, [name]: value }));
     }
 
     function handleCancelEdit() {
         setIsEditing(false);
-        setMessage("");
-        setError("");
+        clearFeedback();
     }
 
     function handleBack() {
         setSelectedStudent(null);
-        setIsEditing(false);
-        setMessage("");
-        setError("");
+        handleCancelEdit();
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
+        if (busy || !selectedStudent) return;
 
-        if (saving || !selectedStudent) return;
-
-        setSaving(true);
-        setMessage("");
-        setError("");
+        setAction("save");
+        clearFeedback();
 
         try {
-            const updatedStudent = await updateStudent(
-                selectedStudent.id,
-                formData
-            );
+            const updatedStudent = await updateStudent(selectedStudent.id, formData);
 
-            setStudents(previous =>
-                previous.map(student =>
-                    student.id === updatedStudent.id
-                        ? updatedStudent
-                        : student
-                )
-            );
+            setStudents(previous => previous.map(student =>
+                student.id === updatedStudent.id ? updatedStudent : student
+            ));
 
             setSelectedStudent(updatedStudent);
             setIsEditing(false);
@@ -100,12 +80,12 @@ function ManageStudents() {
         } catch (error) {
             setError(error.message);
         } finally {
-            setSaving(false);
+            setAction("");
         }
     }
 
     async function handleDelete() {
-        if (deleting || saving || !selectedStudent) return;
+        if (busy || !selectedStudent) return;
 
         const confirmed = window.confirm(
             `Er du sikker på, at du vil slette ${selectedStudent.name}? Denne handling kan ikke fortrydes.`
@@ -113,18 +93,15 @@ function ManageStudents() {
 
         if (!confirmed) return;
 
-        setDeleting(true);
-        setMessage("");
-        setError("");
+        setAction("delete");
+        clearFeedback();
 
         try {
             await deleteStudent(selectedStudent.id);
 
-            setStudents(previous =>
-                previous.filter(
-                    student => student.id !== selectedStudent.id
-                )
-            );
+            setStudents(previous => previous.filter(
+                student => student.id !== selectedStudent.id
+            ));
 
             setSelectedStudent(null);
             setIsEditing(false);
@@ -132,26 +109,29 @@ function ManageStudents() {
         } catch (error) {
             setError(error.message);
         } finally {
-            setDeleting(false);
+            setAction("");
         }
     }
+
+    const studentDetails = selectedStudent ? [
+        ["Navn", selectedStudent.name],
+        ["E-mail", selectedStudent.email],
+        ["Telefonnummer", selectedStudent.phoneNumber || "Ikke angivet"],
+        ["Rolle", "Elev"],
+        ["Konto-ID", `#${selectedStudent.id}`]
+    ] : [];
 
     return (
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={styles.manageStudents}>
-
+            <main className={`${pageStyles.page} ${styles.manageStudents}`}>
                 {message && (
-                    <p className={styles.successMessage} role="status">
-                        {message}
-                    </p>
+                    <p className={styles.successMessage} role="status">{message}</p>
                 )}
 
                 {error && (
-                    <p className={styles.errorMessage} role="alert">
-                        {error}
-                    </p>
+                    <p className={styles.errorMessage} role="alert">{error}</p>
                 )}
 
                 {!selectedStudent && (
@@ -163,19 +143,16 @@ function ManageStudents() {
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Navn</th>
-                                        <th>E-mail</th>
-                                        <th>Handling</th>
+                                        {["ID", "Navn", "E-mail", "Handling"].map(title => (
+                                            <th key={title}>{title}</th>
+                                        ))}
                                     </tr>
                                 </thead>
 
                                 <tbody>
                                     {loading && (
                                         <tr>
-                                            <td colSpan={4}>
-                                                Henter elever...
-                                            </td>
+                                            <td colSpan={4}>Henter elever...</td>
                                         </tr>
                                     )}
 
@@ -184,28 +161,19 @@ function ManageStudents() {
                                             <td>#{student.id}</td>
                                             <td>{student.name}</td>
                                             <td>{student.email}</td>
-
                                             <td>
-                                                <button
-                                                    onClick={() =>
-                                                        handleSelectStudent(student)
-                                                    }
-                                                >
+                                                <button onClick={() => handleSelectStudent(student)}>
                                                     Se
                                                 </button>
                                             </td>
                                         </tr>
                                     ))}
 
-                                    {!loading &&
-                                        students.length === 0 &&
-                                        !error && (
-                                            <tr>
-                                                <td colSpan={4}>
-                                                    Ingen registrerede elever
-                                                </td>
-                                            </tr>
-                                        )}
+                                    {!loading && students.length === 0 && !error && (
+                                        <tr>
+                                            <td colSpan={4}>Ingen registrerede elever</td>
+                                        </tr>
+                                    )}
                                 </tbody>
                             </table>
                         </div>
@@ -220,53 +188,30 @@ function ManageStudents() {
                         <div className={styles.studentDetails}>
                             <h2>Personlige oplysninger</h2>
 
-                            <div className={styles.studentDetailsRow}>
-                                <span>Navn</span>
-                                <span>{selectedStudent.name}</span>
-                            </div>
-
-                            <div className={styles.studentDetailsRow}>
-                                <span>E-mail</span>
-                                <span>{selectedStudent.email}</span>
-                            </div>
-
-                            <div className={styles.studentDetailsRow}>
-                                <span>Telefonnummer</span>
-                                <span>
-                                    {selectedStudent.phoneNumber || "Ikke angivet"}
-                                </span>
-                            </div>
-
-                            <div className={styles.studentDetailsRow}>
-                                <span>Rolle</span>
-                                <span>Elev</span>
-                            </div>
-
-                            <div className={styles.studentDetailsRow}>
-                                <span>Konto-ID</span>
-                                <span>#{selectedStudent.id}</span>
-                            </div>
+                            {studentDetails.map(([label, value]) => (
+                                <div key={label} className={styles.studentDetailsRow}>
+                                    <span>{label}</span>
+                                    <span>{value}</span>
+                                </div>
+                            ))}
 
                             <div className={styles.studentActions}>
-                                <button
-                                    onClick={handleEdit}
-                                    disabled={deleting}
-                                >
+                                <button onClick={handleEdit} disabled={busy}>
                                     Rediger elev
                                 </button>
 
                                 <button
                                     className={styles.deleteButton}
                                     onClick={handleDelete}
-                                    disabled={deleting}
+                                    disabled={busy}
                                 >
-                                    {deleting ? "Sletter elev..." : "Slet elev"}
+                                    {action === "delete" ? "Sletter elev..." : "Slet elev"}
                                 </button>
 
                                 <button
                                     className={styles.backButton}
                                     onClick={handleBack}
-                                    disabled={deleting}
+                                    disabled={busy}
                                 >
                                     Tilbage
                                 </button>
@@ -284,58 +229,21 @@ function ManageStudents() {
                             <h2>Rediger oplysninger</h2>
 
                             <form onSubmit={handleSubmit}>
-                                <label htmlFor="name">Navn</label>
-
-                                <input
-                                    id="name"
-                                    type="text"
-                                    name="name"
-                                    value={formData.name}
+                                <StudentFields
+                                    formData={formData}
                                     onChange={handleChange}
-                                    disabled={saving}
-                                    required
+                                    disabled={busy}
                                 />
 
-                                <label htmlFor="email">E-mail</label>
-
-                                <input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    disabled={saving}
-                                    required
-                                />
-
-                                <label htmlFor="phoneNumber">
-                                    Telefonnummer
-                                </label>
-
-                                <input
-                                    id="phoneNumber"
-                                    type="tel"
-                                    name="phoneNumber"
-                                    value={formData.phoneNumber}
-                                    onChange={handleChange}
-                                    disabled={saving}
-                                    required
-                                />
-
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                >
-                                    {saving
-                                        ? "Gemmer ændringer..."
-                                        : "Gem ændringer"}
+                                <button type="submit" disabled={busy}>
+                                    {action === "save" ? "Gemmer ændringer..." : "Gem ændringer"}
                                 </button>
 
                                 <button
                                     type="button"
                                     className={styles.backButton}
                                     onClick={handleCancelEdit}
-                                    disabled={saving}
+                                    disabled={busy}
                                 >
                                     Tilbage
                                 </button>

@@ -1,3 +1,4 @@
+import pageStyles from "../Page.module.css";
 import { useState, useEffect } from "react";
 import { getMyBookings, deleteBooking } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -75,7 +76,7 @@ function MyBookings() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.myBookings}>
+            <main className={`${pageStyles.page} ${styles.myBookings}`}>
                 <h1>Mine bookinger</h1>
                 <p>Få overblik over dine bookede køretimer</p>
 

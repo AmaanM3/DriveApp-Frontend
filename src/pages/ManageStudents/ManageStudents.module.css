@@ -1,14 +1,6 @@
 .manageStudents {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background: var(--color-surface);
     color: var(--color-text);
-}
-
-.manageStudents h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .manageStudents p {
@@ -176,21 +168,7 @@
     color: var(--color-error);
 }
 
-@media (max-width: 900px) {
-    .manageStudents {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .manageStudents {
-        padding: 15px;
-    }
-
-    .manageStudents h1 {
-        font-size: 26px;
-    }
-
     .studentsTable th,
     .studentsTable td {
         padding: 12px;

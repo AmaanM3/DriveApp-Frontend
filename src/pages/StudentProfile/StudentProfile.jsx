@@ -1,3 +1,5 @@
+import pageStyles from "../Page.module.css";
+import StudentFields from "../../components/StudentFields/StudentFields";
 import { useState, useEffect } from "react";
 import {
     getStudent,
@@ -75,7 +77,7 @@ function StudentProfile() {
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.studentProfile}>
+            <main className={`${pageStyles.page} ${styles.studentProfile}`}>
                 {message && <p role="status">{message}</p>}
 
                 {loading ? (
@@ -151,46 +153,11 @@ function StudentProfile() {
                                 className={styles.profileForm}
                                 onSubmit={handleSubmit}
                             >
-                                <label htmlFor="profile-name">
-                                    Fulde navn
-                                </label>
-
-                                <input
-                                    id="profile-name"
-                                    type="text"
-                                    name="name"
-                                    value={formData.name}
+                                <StudentFields
+                                    formData={formData}
                                     onChange={handleChange}
                                     disabled={saving}
-                                    required
-                                />
-
-                                <label htmlFor="profile-email">
-                                    E-mail
-                                </label>
-
-                                <input
-                                    id="profile-email"
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    disabled={saving}
-                                    required
-                                />
-
-                                <label htmlFor="profile-phone">
-                                    Telefonnummer
-                                </label>
-
-                                <input
-                                    id="profile-phone"
-                                    type="tel"
-                                    name="phoneNumber"
-                                    value={formData.phoneNumber}
-                                    onChange={handleChange}
-                                    disabled={saving}
-                                    required
+                                    profile
                                 />
 
                                 <button
