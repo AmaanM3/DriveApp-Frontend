@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import { getAvailableLessons, createBooking, getUserId } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import LessonFilter from "./LessonFilter";
+import LessonList from "./LessonList";
 import styles from "./AvailableLessons.module.css";
 
 function AvailableLessons() {
@@ -125,68 +127,19 @@ function AvailableLessons() {
                         <h1>Ledige køretimer</h1>
                         <p>Find og book dine kommende køretimer</p>
 
-                        <div className={styles.lessonFilters}>
-                            <label htmlFor="lessonType">Filtrer efter type</label>
+                        <LessonFilter
+                            selectedType={selectedType}
+                            onChange={handleFilterChange}
+                        />
 
-                            <select
-                                id="lessonType"
-                                value={selectedType}
-                                onChange={handleFilterChange}
-                            >
-                                <option value="ALL">Alle køretimer</option>
-                                <option value="PRACTICAL">Praktiske køretimer</option>
-                                <option value="THEORY">Teoritimer</option>
-                            </select>
-                        </div>
-
-                        <div className={styles.lessonsTable}>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        {["ID", "Dato", "Tid", "Type", "Kørelærer", "Handling"].map(title => (
-                                            <th key={title}>{title}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {loading && (
-                                        <tr>
-                                            <td colSpan={6}>Henter køretimer...</td>
-                                        </tr>
-                                    )}
-
-                                    {!loading && filteredLessons.map(lesson => (
-                                        <tr key={lesson.id}>
-                                            <td>#{lesson.id}</td>
-                                            <td>{formatDate(lesson.lessonTime)}</td>
-                                            <td>{formatTime(lesson.lessonTime)}</td>
-                                            <td>{lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
-                                            <td>{lesson.instructorName || "Ikke tildelt"}</td>
-                                            <td>
-                                                <button
-                                                    className={styles.bookButton}
-                                                    onClick={() => handleSelectLesson(lesson)}
-                                                    disabled={booking}
-                                                >
-                                                    Book
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {!loading && filteredLessons.length === 0 && !error && (
-                                        <tr>
-                                            <td colSpan={6}>
-                                                {selectedType === "ALL"
-                                                    ? "Ingen ledige køretimer pt."
-                                                    : "Ingen køretimer matcher det valgte filter."}
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <LessonList
+                            lessons={filteredLessons}
+                            loading={loading}
+                            error={error}
+                            booking={booking}
+                            selectedType={selectedType}
+                            onSelect={handleSelectLesson}
+                        />
                     </>
                 ) : (
                     <>

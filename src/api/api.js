@@ -200,8 +200,3 @@ export const deleteStudent = id =>
 
 export const getInstructor = id =>
     get(`/instructors/${id}`, "Kunne ikke hente kørelærerprofil");
-
-// AI Assistant
-
-export const askAi = question =>
-    post("/ai/driving-advice", { question }, "Kunne ikke få svar fra AI-assistenten");

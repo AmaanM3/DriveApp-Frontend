@@ -25,10 +25,10 @@ function Home() {
                 </div>
 
                 <div className={styles.benefit}>
-                    <span className={styles.benefitIcon}>💬</span>
+                    <span className={styles.benefitIcon}>📋</span>
                     <div>
-                        <h3>AI-køreassistent</h3>
-                        <p>Få hjælp til teori og trafikregler</p>
+                        <h3>Personligt overblik</h3>
+                        <p>Hold styr på dit køreforløb</p>
                     </div>
                 </div>
             </section>
@@ -52,10 +52,10 @@ function Home() {
                     />
 
                     <FeatureCard
-                        title="Spørg AI-assistenten"
-                        description="Bliv klogere på trafik og teori"
-                        path="/student/ai"
-                        instructorPath="/instructor/dashboard"
+                        title="Min profil"
+                        description="Se dine personlige oplysninger"
+                        path="/student/profile"
+                        instructorPath="/instructor/profile"
                     />
                 </div>
             </section>

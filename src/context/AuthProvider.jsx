@@ -1,28 +1,16 @@
 import { useState, useEffect } from "react";
 import { AuthContext } from "./AuthContext";
-import {
-    getToken,
-    getRole,
-    logout,
-    isTokenExpired,
-    getTokenExpiration,
-    expireSession
-} from "../api/api";
+import {getToken, getRole, logout, isTokenExpired, getTokenExpiration, expireSession} from "../api/api";
 
 export function AuthProvider({ children }) {
     const [token, setToken] = useState(() => {
         const storedToken = getToken();
-
-        return isTokenExpired(storedToken)
-            ? null
-            : storedToken;
+        return isTokenExpired(storedToken) ? null : storedToken;
     });
 
-    const [role, setRole] = useState(() => {
-        return isTokenExpired(getToken())
-            ? null
-            : getRole();
-    });
+    const [role, setRole] = useState(() =>
+        isTokenExpired(getToken()) ? null : getRole()
+    );
 
     function handleLogin() {
         setToken(getToken());
@@ -41,22 +29,18 @@ export function AuthProvider({ children }) {
             setRole(null);
         }
 
-        window.addEventListener(
-            "auth:expired",
-            handleExpiredSession
-        );
+        window.addEventListener("auth:expired", handleExpiredSession);
 
         return () => {
-            window.removeEventListener(
-                "auth:expired",
-                handleExpiredSession
-            );
+            window.removeEventListener("auth:expired", handleExpiredSession);
         };
     }, []);
 
     useEffect(() => {
         if (!token) {
-            if (getToken() && isTokenExpired(getToken())) {
+            const storedToken = getToken();
+
+            if (storedToken && isTokenExpired(storedToken)) {
                 logout();
             }
 
@@ -68,9 +52,7 @@ export function AuthProvider({ children }) {
         function checkExpiration() {
             clearTimeout(timeout);
 
-            if (getToken() !== token) {
-                return;
-            }
+            if (getToken() !== token) return;
 
             const expiration = getTokenExpiration(token);
 
@@ -80,36 +62,20 @@ export function AuthProvider({ children }) {
             }
 
             const remainingTime = expiration - Date.now();
-
-            timeout = setTimeout(
-                checkExpiration,
-                Math.min(remainingTime, 2147483647)
-            );
+            timeout = setTimeout(checkExpiration, Math.min(remainingTime, 2147483647));
         }
 
         checkExpiration();
-
         window.addEventListener("focus", checkExpiration);
 
         return () => {
             clearTimeout(timeout);
-
-            window.removeEventListener(
-                "focus",
-                checkExpiration
-            );
+            window.removeEventListener("focus", checkExpiration);
         };
     }, [token]);
 
     return (
-        <AuthContext.Provider
-            value={{
-                token,
-                role,
-                handleLogin,
-                handleLogout
-            }}
-        >
+        <AuthContext.Provider value={{ token, role, handleLogin, handleLogout }}>
             {children}
         </AuthContext.Provider>
     );

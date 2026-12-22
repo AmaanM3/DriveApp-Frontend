@@ -59,3 +59,19 @@ a {
     background-color: var(--color-surface);
     color: var(--color-text);
 }
+
+/* Light mode */
+body.light-mode {
+    --color-background: #f5f7fa;
+    --color-surface: #e8edf3;
+    --color-card: #ffffff;
+    --color-secondary: #dce5ef;
+
+    --color-text: #171c22;
+    --color-text-muted: #526071;
+
+    --color-border: #cbd5e1;
+
+    --color-success: #15803d;
+    --color-error: #dc2626;
+}
