@@ -1,10 +1,17 @@
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { getLessons, createLesson, updateLesson, deleteLesson, getUserId } from "../../api/api";
 import { formatDate, formatTimeRange } from "../../utils/lessonTime";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import DataTable from "../../components/DataTable/DataTable";
 import pageStyles from "../Page.module.css";
 import styles from "./ManageLessons.module.css";
+
+const fields = [
+    { name: "lessonTime", label: "Starttidspunkt", type: "datetime-local" },
+    { name: "durationMinutes", label: "Varighed (minutter)", type: "number", min: 1 },
+    { name: "instructorId", label: "Kørelærer-ID", type: "number", min: 1 }
+];
 
 function formatInputDate(date) {
     const [year, month, day, hour, minute] = date;
@@ -56,9 +63,7 @@ function ManageLessons() {
                 setView("list");
 
                 if (lessonId) {
-                    const lesson = data.find(
-                        item => String(item.id) === lessonId
-                    );
+                    const lesson = data.find(item => String(item.id) === lessonId);
 
                     if (lesson) {
                         editLesson(lesson);
@@ -145,9 +150,7 @@ function ManageLessons() {
     }
 
     async function handleDelete() {
-        if (busy || !window.confirm("Vil du slette denne køretime?")) {
-            return;
-        }
+        if (busy || !window.confirm("Vil du slette denne køretime?")) return;
 
         clearFeedback();
         setAction("delete");
@@ -175,14 +178,10 @@ function ManageLessons() {
 
     function getSubmitText() {
         if (creating) {
-            return action === "save"
-                ? "Opretter køretime..."
-                : "Opret køretime";
+            return action === "save" ? "Opretter køretime..." : "Opret køretime";
         }
 
-        return action === "save"
-            ? "Gemmer ændringer..."
-            : "Gem ændringer";
+        return action === "save" ? "Gemmer ændringer..." : "Gem ændringer";
     }
 
     return (
@@ -206,61 +205,38 @@ function ManageLessons() {
                             </button>
                         </div>
 
-                        <div className={pageStyles.table}>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        {["ID", "Dato", "Tidspunkt", "Type",
-                                            "Varighed", "Kørelærer", "Handling"].map(title => (
-                                            <th key={title}>{title}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
+                        <DataTable
+                            columns={["ID", "Dato", "Tidspunkt", "Type", "Varighed", "Kørelærer", "Handling"]}
+                            className={pageStyles.table}
+                        >
+                            {loading && (
+                                <tr>
+                                    <td colSpan={7}>Henter køretimer...</td>
+                                </tr>
+                            )}
 
-                                <tbody>
-                                    {loading && (
-                                        <tr>
-                                            <td colSpan={7}>Henter køretimer...</td>
-                                        </tr>
-                                    )}
+                            {!loading && lessons.map(lesson => (
+                                <tr key={lesson.id}>
+                                    <td>{lesson.id}</td>
+                                    <td>{formatDate(lesson.lessonTime)}</td>
+                                    <td>{formatTimeRange(lesson.lessonTime, lesson.durationMinutes)}</td>
+                                    <td>{lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                                    <td>{lesson.durationMinutes} min.</td>
+                                    <td>{lesson.instructorName || lesson.instructorId}</td>
+                                    <td>
+                                        <button onClick={() => editLesson(lesson)} disabled={busy}>
+                                            Rediger
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
 
-                                    {!loading && lessons.map(lesson => (
-                                        <tr key={lesson.id}>
-                                            <td>{lesson.id}</td>
-                                            <td>{formatDate(lesson.lessonTime)}</td>
-
-                                            <td>{formatTimeRange(
-                                                lesson.lessonTime,
-                                                lesson.durationMinutes
-                                            )}</td>
-
-                                            <td>
-                                                {lesson.lessonType === "PRACTICAL"
-                                                    ? "Praktisk" : "Teori"}
-                                            </td>
-
-                                            <td>{lesson.durationMinutes} min.</td>
-                                            <td>{lesson.instructorName || lesson.instructorId}</td>
-
-                                            <td>
-                                                <button
-                                                    onClick={() => editLesson(lesson)}
-                                                    disabled={busy}
-                                                >
-                                                    Rediger
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {!loading && !error && lessons.length === 0 && (
-                                        <tr>
-                                            <td colSpan={7}>Ingen køretimer fundet</td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                            {!loading && !error && lessons.length === 0 && (
+                                <tr>
+                                    <td colSpan={7}>Ingen køretimer fundet</td>
+                                </tr>
+                            )}
+                        </DataTable>
                     </>
                 ) : (
                     <>
@@ -289,62 +265,33 @@ function ManageLessons() {
                                 <option value="THEORY">Teori</option>
                             </select>
 
-                            <label htmlFor="lessonTime">Starttidspunkt</label>
-                            <input
-                                id="lessonTime"
-                                name="lessonTime"
-                                type="datetime-local"
-                                value={formData.lessonTime}
-                                onChange={handleChange}
-                                disabled={busy}
-                                required
-                            />
-
-                            <label htmlFor="durationMinutes">Varighed (minutter)</label>
-                            <input
-                                id="durationMinutes"
-                                name="durationMinutes"
-                                type="number"
-                                min={1}
-                                value={formData.durationMinutes}
-                                onChange={handleChange}
-                                disabled={busy}
-                                required
-                            />
-
-                            <label htmlFor="instructorId">Kørelærer-ID</label>
-                            <input
-                                id="instructorId"
-                                name="instructorId"
-                                type="number"
-                                min={1}
-                                value={formData.instructorId}
-                                onChange={handleChange}
-                                disabled={busy}
-                                required
-                            />
+                            {fields.map(({ name, label, type, min }) => (
+                                <Fragment key={name}>
+                                    <label htmlFor={name}>{label}</label>
+                                    <input
+                                        id={name}
+                                        name={name}
+                                        type={type}
+                                        min={min}
+                                        value={formData[name]}
+                                        onChange={handleChange}
+                                        disabled={busy}
+                                        required
+                                    />
+                                </Fragment>
+                            ))}
 
                             <button type="submit" disabled={busy}>
                                 {getSubmitText()}
                             </button>
 
                             {!creating && (
-                                <button
-                                    type="button"
-                                    onClick={handleDelete}
-                                    disabled={busy}
-                                >
-                                    {action === "delete"
-                                        ? "Sletter køretime..."
-                                        : "Slet køretime"}
+                                <button type="button" onClick={handleDelete} disabled={busy}>
+                                    {action === "delete" ? "Sletter køretime..." : "Slet køretime"}
                                 </button>
                             )}
 
-                            <button
-                                type="button"
-                                onClick={handleBack}
-                                disabled={busy}
-                            >
+                            <button type="button" onClick={handleBack} disabled={busy}>
                                 Tilbage
                             </button>
                         </form>

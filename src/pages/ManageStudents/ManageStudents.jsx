@@ -1,8 +1,9 @@
-import pageStyles from "../Page.module.css";
-import StudentFields from "../../components/StudentFields/StudentFields";
 import { useState, useEffect } from "react";
 import { getStudents, updateStudent, deleteStudent } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import StudentFields from "../../components/StudentFields/StudentFields";
+import DataTable from "../../components/DataTable/DataTable";
+import pageStyles from "../Page.module.css";
 import styles from "./ManageStudents.module.css";
 
 function ManageStudents() {
@@ -35,8 +36,7 @@ function ManageStudents() {
 
     function handleSelectStudent(student) {
         setSelectedStudent(student);
-        setIsEditing(false);
-        clearFeedback();
+        handleCancelEdit();
     }
 
     function handleEdit() {
@@ -72,10 +72,7 @@ function ManageStudents() {
         clearFeedback();
 
         try {
-            const updatedStudent = await updateStudent(
-                selectedStudent.id,
-                formData
-            );
+            const updatedStudent = await updateStudent(selectedStudent.id, formData);
 
             setStudents(previous => previous.map(student =>
                 student.id === updatedStudent.id ? updatedStudent : student
@@ -134,15 +131,11 @@ function ManageStudents() {
 
             <main className={`${pageStyles.page} ${pageStyles.actionButtons} ${styles.manageStudents}`}>
                 {message && (
-                    <p className={styles.successMessage} role="status">
-                        {message}
-                    </p>
+                    <p className={styles.successMessage} role="status">{message}</p>
                 )}
 
                 {error && (
-                    <p className={styles.errorMessage} role="alert">
-                        {error}
-                    </p>
+                    <p className={styles.errorMessage} role="alert">{error}</p>
                 )}
 
                 {!selectedStudent && (
@@ -150,44 +143,35 @@ function ManageStudents() {
                         <h1>Administrer elever</h1>
                         <p>Administrer registrerede elever</p>
 
-                        <div className={`${pageStyles.table} ${styles.studentsTable}`}>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        {["ID", "Navn", "E-mail", "Handling"].map(title => (
-                                            <th key={title}>{title}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
+                        <DataTable
+                            columns={["ID", "Navn", "E-mail", "Handling"]}
+                            className={`${pageStyles.table} ${styles.studentsTable}`}
+                        >
+                            {loading && (
+                                <tr>
+                                    <td colSpan={4}>Henter elever...</td>
+                                </tr>
+                            )}
 
-                                <tbody>
-                                    {loading && (
-                                        <tr>
-                                            <td colSpan={4}>Henter elever...</td>
-                                        </tr>
-                                    )}
+                            {!loading && students.map(student => (
+                                <tr key={student.id}>
+                                    <td>#{student.id}</td>
+                                    <td>{student.name}</td>
+                                    <td>{student.email}</td>
+                                    <td>
+                                        <button onClick={() => handleSelectStudent(student)}>
+                                            Se
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
 
-                                    {!loading && students.map(student => (
-                                        <tr key={student.id}>
-                                            <td>#{student.id}</td>
-                                            <td>{student.name}</td>
-                                            <td>{student.email}</td>
-                                            <td>
-                                                <button onClick={() => handleSelectStudent(student)}>
-                                                    Se
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {!loading && students.length === 0 && !error && (
-                                        <tr>
-                                            <td colSpan={4}>Ingen registrerede elever</td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                            {!loading && students.length === 0 && !error && (
+                                <tr>
+                                    <td colSpan={4}>Ingen registrerede elever</td>
+                                </tr>
+                            )}
+                        </DataTable>
                     </>
                 )}
 
