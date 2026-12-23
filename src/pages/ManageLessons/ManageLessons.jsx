@@ -185,7 +185,7 @@ function ManageLessons() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={`${pageStyles.page} ${styles.manageLessons}`}>
+            <main className={`${pageStyles.page} ${pageStyles.actionButtons} ${styles.manageLessons}`}>
                 {!loading && message && <p role="status">{message}</p>}
                 {!loading && error && <p role="alert">{error}</p>}
 
@@ -201,7 +201,7 @@ function ManageLessons() {
                             </button>
                         </div>
 
-                        <div className={styles.lessonsTable}>
+                        <div className={pageStyles.table}>
                             <table>
                                 <thead>
                                     <tr>
@@ -323,7 +323,8 @@ function ManageLessons() {
                                     disabled={busy}
                                 >
                                     {action === "delete"
-                                        ? "Sletter køretime..." : "Slet køretime"}
+                                        ? "Sletter køretime..."
+                                        : "Slet køretime"}
                                 </button>
                             )}
 

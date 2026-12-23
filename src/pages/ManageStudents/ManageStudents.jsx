@@ -125,7 +125,7 @@ function ManageStudents() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={`${pageStyles.page} ${styles.manageStudents}`}>
+            <main className={`${pageStyles.page} ${pageStyles.actionButtons} ${styles.manageStudents}`}>
                 {message && (
                     <p className={styles.successMessage} role="status">{message}</p>
                 )}
@@ -139,7 +139,7 @@ function ManageStudents() {
                         <h1>Administrer elever</h1>
                         <p>Administrer registrerede elever</p>
 
-                        <div className={styles.studentsTable}>
+                        <div className={`${pageStyles.table} ${styles.studentsTable}`}>
                             <table>
                                 <thead>
                                     <tr>

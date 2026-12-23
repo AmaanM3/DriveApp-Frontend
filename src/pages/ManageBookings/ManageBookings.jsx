@@ -75,7 +75,7 @@ function ManageBookings() {
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={`${pageStyles.page} ${styles.manageBookings}`}>
+            <main className={`${pageStyles.page} ${pageStyles.actionButtons} ${styles.manageBookings}`}>
                 {message && <p role="status">{message}</p>}
                 {error && <p role="alert">{error}</p>}
 
@@ -84,7 +84,7 @@ function ManageBookings() {
                         <h1>Administrer bookinger</h1>
                         <p>Se og administrer bookinger</p>
 
-                        <div className={styles.bookingsTable}>
+                        <div className={`${pageStyles.table} ${styles.bookingsTable}`}>
                             <table>
                                 <thead>
                                     <tr>
