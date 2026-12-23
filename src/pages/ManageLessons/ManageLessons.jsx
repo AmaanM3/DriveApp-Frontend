@@ -128,9 +128,11 @@ function ManageLessons() {
                 setMessage("Køretime oprettet");
             } else {
                 const updated = await updateLesson(formData.id, lesson);
+
                 setLessons(previous => previous.map(item =>
                     item.id === updated.id ? updated : item
                 ));
+
                 setMessage("Køretime opdateret");
             }
 
@@ -152,9 +154,11 @@ function ManageLessons() {
 
         try {
             await deleteLesson(formData.id);
+
             setLessons(previous => previous.filter(
                 lesson => lesson.id !== formData.id
             ));
+
             setMessage("Køretime slettet");
             showList();
         } catch (error) {
@@ -196,6 +200,7 @@ function ManageLessons() {
                                 <h1>Administrer køretimer</h1>
                                 <p>Se og administrer køretimer</p>
                             </div>
+
                             <button onClick={handleCreate} disabled={busy}>
                                 Opret køretime
                             </button>
@@ -223,16 +228,20 @@ function ManageLessons() {
                                         <tr key={lesson.id}>
                                             <td>{lesson.id}</td>
                                             <td>{formatDate(lesson.lessonTime)}</td>
+
                                             <td>{formatTimeRange(
                                                 lesson.lessonTime,
                                                 lesson.durationMinutes
                                             )}</td>
+
                                             <td>
                                                 {lesson.lessonType === "PRACTICAL"
                                                     ? "Praktisk" : "Teori"}
                                             </td>
+
                                             <td>{lesson.durationMinutes} min.</td>
                                             <td>{lesson.instructorName || lesson.instructorId}</td>
+
                                             <td>
                                                 <button
                                                     onClick={() => editLesson(lesson)}
@@ -260,7 +269,10 @@ function ManageLessons() {
 
                         {loading && <p role="status">Henter køretimer...</p>}
 
-                        <form className={styles.lessonForm} onSubmit={handleSubmit}>
+                        <form
+                            className={`${pageStyles.formCard} ${styles.lessonForm}`}
+                            onSubmit={handleSubmit}
+                        >
                             <h2>{creating ? "Ny køretime" : "Opdater køretime"}</h2>
 
                             <label htmlFor="lessonType">Lektionstype</label>

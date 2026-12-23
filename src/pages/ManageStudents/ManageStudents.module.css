@@ -62,9 +62,6 @@
 .studentEditCard {
     width: 550px;
     max-width: 100%;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 30px;
 }
 
 .studentEditCard h2 {
@@ -77,30 +74,15 @@
     gap: 10px;
 }
 
-.studentEditCard label {
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
 .studentEditCard input {
     width: 100%;
-    padding: 12px;
-    background: var(--color-secondary);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
-    font-size: 15px;
     margin-bottom: 8px;
     outline: none;
 }
 
 .studentEditCard input:focus {
     border-color: #1565c0;
-}
-
-.studentEditCard input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
 }
 
 .studentEditCard button {
@@ -126,8 +108,7 @@
         padding: 10px;
     }
 
-    .studentDetails,
-    .studentEditCard {
+    .studentDetails {
         padding: 18px;
     }
 

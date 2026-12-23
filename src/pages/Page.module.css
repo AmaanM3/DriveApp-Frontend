@@ -77,3 +77,35 @@
         padding: 12px;
     }
 }
+
+.formCard {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    padding: 30px;
+}
+
+.formCard label {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.formCard input,
+.formCard select {
+    background: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    padding: 12px;
+    font-size: 15px;
+}
+
+.formCard input:disabled,
+.formCard select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .formCard {
+        padding: 18px;
+    }
+}

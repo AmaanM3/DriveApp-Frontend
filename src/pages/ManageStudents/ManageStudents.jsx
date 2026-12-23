@@ -13,7 +13,11 @@ function ManageStudents() {
     const [loading, setLoading] = useState(true);
     const [action, setAction] = useState("");
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState({name: "",email: "", phoneNumber: "" });
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        phoneNumber: ""
+    });
 
     const busy = action !== "";
 
@@ -68,7 +72,10 @@ function ManageStudents() {
         clearFeedback();
 
         try {
-            const updatedStudent = await updateStudent(selectedStudent.id, formData);
+            const updatedStudent = await updateStudent(
+                selectedStudent.id,
+                formData
+            );
 
             setStudents(previous => previous.map(student =>
                 student.id === updatedStudent.id ? updatedStudent : student
@@ -127,11 +134,15 @@ function ManageStudents() {
 
             <main className={`${pageStyles.page} ${pageStyles.actionButtons} ${styles.manageStudents}`}>
                 {message && (
-                    <p className={styles.successMessage} role="status">{message}</p>
+                    <p className={styles.successMessage} role="status">
+                        {message}
+                    </p>
                 )}
 
                 {error && (
-                    <p className={styles.errorMessage} role="alert">{error}</p>
+                    <p className={styles.errorMessage} role="alert">
+                        {error}
+                    </p>
                 )}
 
                 {!selectedStudent && (
@@ -225,7 +236,7 @@ function ManageStudents() {
                         <h1>Rediger elev</h1>
                         <p>Opdater elevens personlige oplysninger</p>
 
-                        <div className={styles.studentEditCard}>
+                        <div className={`${pageStyles.formCard} ${styles.studentEditCard}`}>
                             <h2>Rediger oplysninger</h2>
 
                             <form onSubmit={handleSubmit}>

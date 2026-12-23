@@ -16,9 +16,6 @@
 
 .lessonForm {
     max-width: 550px;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 30px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -28,26 +25,10 @@
     margin: 0 0 10px;
 }
 
-.lessonForm label {
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
 .lessonForm input,
 .lessonForm select {
-    background: var(--color-secondary);
-    border: 1px solid var(--color-border);
-    color: var(--color-text);
-    padding: 12px;
-    font-size: 15px;
     color-scheme: dark;
     min-width: 0;
-}
-
-.lessonForm input:disabled,
-.lessonForm select:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
@@ -59,15 +40,8 @@
 }
 
 @media (max-width: 480px) {
-    .lessonForm {
-        padding: 18px;
-    }
-
     .lessonForm input,
-    .lessonForm select {
-        width: 100%;
-    }
-
+    .lessonForm select,
     .lessonsHeader button,
     .lessonForm button {
         width: 100%;
