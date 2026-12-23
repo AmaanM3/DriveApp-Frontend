@@ -9,29 +9,19 @@
 }
 
 .instructorStats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    composes: dashboardStats from "../Page.module.css";
     gap: 16px;
     margin-bottom: 32px;
 }
 
 .instructorStatCard {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 22px;
+    composes: dashboardStatCard from "../Page.module.css";
     min-height: 138px;
     box-sizing: border-box;
 }
 
-.instructorStatCard p {
-    color: var(--color-text-muted);
-    font-size: 16px;
-    margin: 0 0 15px;
-}
-
 .instructorStatCard h2 {
     color: #d9eafb;
-    font-size: 42px;
     font-weight: 500;
     margin: 0;
 }
@@ -43,30 +33,16 @@
 }
 
 .instructorTableContainer {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
+    composes: dashboardTable from "../Page.module.css";
 }
 
-.instructorTable {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.instructorTable th {
-    background-color: var(--color-secondary);
-    color: var(--color-text-muted);
+.instructorTable th,
+.instructorTable td {
     font-size: 14px;
-    font-weight: 500;
     padding: 16px;
-    text-align: left;
 }
 
 .instructorTable td {
-    color: var(--color-text);
-    font-size: 14px;
-    padding: 16px;
     border-top: 1px solid var(--color-border);
 }
 
@@ -91,20 +67,9 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 900px) {
-    .instructorStats {
-        grid-template-columns: 1fr;
-    }
-}
-
 @media (max-width: 480px) {
     .instructorStatCard {
-        padding: 18px;
         min-height: 110px;
-    }
-
-    .instructorStatCard h2 {
-        font-size: 36px;
     }
 
     .instructorSectionTitle {
