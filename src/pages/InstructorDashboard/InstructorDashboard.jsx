@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { getStudents, getLessons, getBookings } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import DataTable from "../../components/DataTable/DataTable";
 import styles from "./InstructorDashboard.module.css";
 
 function InstructorDashboard() {
@@ -98,53 +99,45 @@ function InstructorDashboard() {
                     Kommende køretimer
                 </h2>
 
-                <div className={styles.instructorTableContainer}>
-                    <table className={styles.instructorTable}>
-                        <thead>
-                            <tr>
-                                {["Dato", "Tid", "Type", "Elev", "Kørelærer", "Handling"].map(title => (
-                                    <th key={title}>{title}</th>
-                                ))}
-                            </tr>
-                        </thead>
+                <DataTable
+                    columns={["Dato", "Tid", "Type", "Elev", "Kørelærer", "Handling"]}
+                    className={styles.instructorTableContainer}
+                    tableClassName={styles.instructorTable}
+                >
+                    {loadingLessons && (
+                        <tr>
+                            <td colSpan={6} className={styles.instructorEmpty}>
+                                Henter køretimer...
+                            </td>
+                        </tr>
+                    )}
 
-                        <tbody>
-                            {loadingLessons && (
-                                <tr>
-                                    <td colSpan={6} className={styles.instructorEmpty}>
-                                        Henter køretimer...
-                                    </td>
-                                </tr>
-                            )}
+                    {upcomingLessons.map(lesson => (
+                        <tr key={lesson.id}>
+                            <td>{formatDate(lesson.lessonTime)}</td>
+                            <td>{formatTimeRange(lesson.lessonTime, lesson.durationMinutes)}</td>
+                            <td>{lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                            <td>{getStudentName(lesson.id)}</td>
+                            <td>{lesson.instructorName || lesson.instructorId}</td>
+                            <td>
+                                <button
+                                    className={styles.instructorButton}
+                                    onClick={() => navigate(`/instructor/lessons/${lesson.id}`)}
+                                >
+                                    Se
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
 
-                            {upcomingLessons.map(lesson => (
-                                <tr key={lesson.id}>
-                                    <td>{formatDate(lesson.lessonTime)}</td>
-                                    <td>{formatTimeRange(lesson.lessonTime, lesson.durationMinutes)}</td>
-                                    <td>{lesson.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
-                                    <td>{getStudentName(lesson.id)}</td>
-                                    <td>{lesson.instructorName || lesson.instructorId}</td>
-                                    <td>
-                                        <button
-                                            className={styles.instructorButton}
-                                            onClick={() => navigate(`/instructor/lessons/${lesson.id}`)}
-                                        >
-                                            Se
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {!loadingLessons && !lessonError && upcomingLessons.length === 0 && (
-                                <tr>
-                                    <td colSpan={6} className={styles.instructorEmpty}>
-                                        Ingen kommende køretimer
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                    {!loadingLessons && !lessonError && upcomingLessons.length === 0 && (
+                        <tr>
+                            <td colSpan={6} className={styles.instructorEmpty}>
+                                Ingen kommende køretimer
+                            </td>
+                        </tr>
+                    )}
+                </DataTable>
             </main>
         </div>
     );

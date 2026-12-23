@@ -1,7 +1,7 @@
-function DataTable({ columns, children, className }) {
+function DataTable({ columns, children, className, tableClassName }) {
     return (
         <div className={className}>
-            <table>
+            <table className={tableClassName}>
                 <thead>
                     <tr>
                         {columns.map(column => (

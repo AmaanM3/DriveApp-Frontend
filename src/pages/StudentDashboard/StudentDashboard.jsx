@@ -3,6 +3,7 @@ import { getDateTime, formatDate, formatTimeRange } from "../../utils/lessonTime
 import { useState, useEffect } from "react";
 import { getAvailableLessons, getMyBookings } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import DataTable from "../../components/DataTable/DataTable";
 import styles from "./StudentDashboard.module.css";
 
 function StudentDashboard() {
@@ -73,40 +74,31 @@ function StudentDashboard() {
 
                 <h2>Kommende køretimer</h2>
 
-                <div className={styles.dashboardTable}>
-                    <table>
-                        <thead>
-                            <tr>
-                                {["Dato", "Tid", "Type", "Kørelærer"].map(title => (
-                                    <th key={title}>{title}</th>
-                                ))}
-                            </tr>
-                        </thead>
+                <DataTable
+                    columns={["Dato", "Tid", "Type", "Kørelærer"]}
+                    className={styles.dashboardTable}
+                >
+                    {loadingBookings && (
+                        <tr>
+                            <td colSpan={4}>Henter køretimer...</td>
+                        </tr>
+                    )}
 
-                        <tbody>
-                            {loadingBookings && (
-                                <tr>
-                                    <td colSpan={4}>Henter køretimer...</td>
-                                </tr>
-                            )}
+                    {upcomingLessons.map(booking => (
+                        <tr key={booking.id}>
+                            <td>{formatDate(booking.lessonTime)}</td>
+                            <td>{formatTimeRange(booking.lessonTime, booking.durationMinutes)}</td>
+                            <td>{booking.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                            <td>{booking.instructorName || "Ikke tildelt"}</td>
+                        </tr>
+                    ))}
 
-                            {upcomingLessons.map(booking => (
-                                <tr key={booking.id}>
-                                    <td>{formatDate(booking.lessonTime)}</td>
-                                    <td>{formatTimeRange(booking.lessonTime, booking.durationMinutes)}</td>
-                                    <td>{booking.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
-                                    <td>{booking.instructorName || "Ikke tildelt"}</td>
-                                </tr>
-                            ))}
-
-                            {!loadingBookings && !bookingError && upcomingLessons.length === 0 && (
-                                <tr>
-                                    <td colSpan={4}>Du har ingen kommende køretimer</td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                    {!loadingBookings && !bookingError && upcomingLessons.length === 0 && (
+                        <tr>
+                            <td colSpan={4}>Du har ingen kommende køretimer</td>
+                        </tr>
+                    )}
+                </DataTable>
             </main>
         </div>
     );

@@ -3,6 +3,7 @@ import { formatDate, formatTimeRange } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
 import { getMyBookings, deleteBooking } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import DataTable from "../../components/DataTable/DataTable";
 import styles from "./MyBookings.module.css";
 
 function MyBookings() {
@@ -58,50 +59,41 @@ function MyBookings() {
                     <p className={styles.errorMessage} role="alert">{error}</p>
                 )}
 
-                <div className={styles.myBookingsTable}>
-                    <table>
-                        <thead>
-                            <tr>
-                                {["Dato", "Tidspunkt", "Type", "Varighed", "Kørelærer", "Handling"].map(title => (
-                                    <th key={title}>{title}</th>
-                                ))}
-                            </tr>
-                        </thead>
+                <DataTable
+                    columns={["Dato", "Tidspunkt", "Type", "Varighed", "Kørelærer", "Handling"]}
+                    className={styles.myBookingsTable}
+                >
+                    {loading && (
+                        <tr>
+                            <td colSpan={6}>Henter bookinger...</td>
+                        </tr>
+                    )}
 
-                        <tbody>
-                            {loading && (
-                                <tr>
-                                    <td colSpan={6}>Henter bookinger...</td>
-                                </tr>
-                            )}
+                    {!loading && bookings.map(booking => (
+                        <tr key={booking.id}>
+                            <td>{formatDate(booking.lessonTime)}</td>
+                            <td>{formatTimeRange(booking.lessonTime, booking.durationMinutes)}</td>
+                            <td>{booking.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                            <td>{booking.durationMinutes} min.</td>
+                            <td>{booking.instructorName || "Ikke tildelt"}</td>
+                            <td>
+                                <button
+                                    className={styles.cancelBookingButton}
+                                    onClick={() => handleCancel(booking.id)}
+                                    disabled={cancellingId !== null}
+                                >
+                                    {cancellingId === booking.id ? "Annullerer..." : "Annuller"}
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
 
-                            {!loading && bookings.map(booking => (
-                                <tr key={booking.id}>
-                                    <td>{formatDate(booking.lessonTime)}</td>
-                                    <td>{formatTimeRange(booking.lessonTime, booking.durationMinutes)}</td>
-                                    <td>{booking.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
-                                    <td>{booking.durationMinutes} min.</td>
-                                    <td>{booking.instructorName || "Ikke tildelt"}</td>
-                                    <td>
-                                        <button
-                                            className={styles.cancelBookingButton}
-                                            onClick={() => handleCancel(booking.id)}
-                                            disabled={cancellingId !== null}
-                                        >
-                                            {cancellingId === booking.id ? "Annullerer..." : "Annuller"}
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {!loading && bookings.length === 0 && !error && (
-                                <tr>
-                                    <td colSpan={6}>Du har ingen bookinger</td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                    {!loading && bookings.length === 0 && !error && (
+                        <tr>
+                            <td colSpan={6}>Du har ingen bookinger</td>
+                        </tr>
+                    )}
+                </DataTable>
             </main>
         </div>
     );
