@@ -9,8 +9,23 @@
     margin: 0 0 8px;
 }
 
+.studentPage {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.studentPage h1 {
+    color: var(--color-text);
+}
+
+.studentPage > p {
+    color: var(--color-text-muted);
+    margin: 0 0 28px;
+}
+
 .table,
-.dashboardTable {
+.dashboardTable,
+.studentTable {
     background: var(--color-card);
     border: 1px solid var(--color-border);
     min-height: 300px;
@@ -18,20 +33,24 @@
 }
 
 .table table,
-.dashboardTable table {
+.dashboardTable table,
+.studentTable table {
     width: 100%;
     border-collapse: collapse;
 }
 
 .table th,
-.dashboardTable th {
+.dashboardTable th,
+.studentTable th {
     background: var(--color-secondary);
     color: var(--color-text-muted);
     text-align: left;
 }
 
 .table th,
-.table td {
+.table td,
+.studentTable th,
+.studentTable td {
     padding: 16px;
     border-bottom: 1px solid var(--color-border);
 }
@@ -42,12 +61,22 @@
     padding: 40px;
 }
 
-.dashboardTable th {
+.dashboardTable th,
+.studentTable th {
     font-weight: 500;
 }
 
-.dashboardTable td {
+.dashboardTable td,
+.studentTable td {
     color: var(--color-text);
+}
+
+.studentTable td {
+    text-align: left;
+}
+
+.studentTable tr:last-child td {
+    border-bottom: none;
 }
 
 .actionButtons button {
@@ -155,7 +184,9 @@
     }
 
     .table th,
-    .table td {
+    .table td,
+    .studentTable th,
+    .studentTable td {
         padding: 12px;
     }
 

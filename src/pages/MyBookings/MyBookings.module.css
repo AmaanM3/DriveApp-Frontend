@@ -1,15 +1,5 @@
 .myBookings {
-    background-color: var(--color-surface);
-    color: var(--color-text);
-}
-
-.myBookings h1 {
-    color: var(--color-text);
-}
-
-.myBookings > p {
-    color: var(--color-text-muted);
-    margin: 0 0 28px;
+    composes: studentPage from "../Page.module.css";
 }
 
 .myBookings .successMessage {
@@ -21,32 +11,7 @@
 }
 
 .myBookingsTable {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.myBookingsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.myBookingsTable th,
-.myBookingsTable td {
-    padding: 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.myBookingsTable th {
-    background-color: var(--color-secondary);
-    color: var(--color-text-muted);
-    font-weight: 500;
-}
-
-.myBookingsTable td {
-    color: var(--color-text);
+    composes: studentTable from "../Page.module.css";
 }
 
 .myBookingsTable td[colspan] {
@@ -55,13 +20,9 @@
     padding: 40px;
 }
 
-.myBookingsTable tr:last-child td {
-    border-bottom: none;
-}
-
 .cancelBookingButton {
     background-color: #b91c1c;
-    color: var(--color-text);
+    color: var(--color-on-primary);
     border: none;
     border-radius: var(--radius-small);
     padding: 12px 25px;
@@ -79,11 +40,6 @@
 }
 
 @media (max-width: 480px) {
-    .myBookingsTable th,
-    .myBookingsTable td {
-        padding: 12px;
-    }
-
     .cancelBookingButton {
         padding: 10px 18px;
         font-size: 14px;
