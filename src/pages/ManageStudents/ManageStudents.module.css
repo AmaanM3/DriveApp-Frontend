@@ -13,10 +13,8 @@
 }
 
 .studentDetails {
+    composes: detailCard from "../Page.module.css";
     max-width: 690px;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 28px;
 }
 
 .studentDetails h2 {
@@ -24,15 +22,8 @@
 }
 
 .studentDetailsRow {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--color-border);
+    composes: detailRow from "../Page.module.css";
     overflow-wrap: anywhere;
-}
-
-.studentDetailsRow span:first-child {
-    color: var(--color-text-muted);
 }
 
 .studentActions {
@@ -106,15 +97,6 @@
     .studentsTable button {
         width: 100px;
         padding: 10px;
-    }
-
-    .studentDetails {
-        padding: 18px;
-    }
-
-    .studentDetailsRow {
-        grid-template-columns: 1fr;
-        gap: 8px;
     }
 
     .studentActions {
