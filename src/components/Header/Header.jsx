@@ -40,7 +40,7 @@ function Header({ simple = false, theme, toggleTheme }) {
                         )}
                     </div>
 
-                    <button type="button" onClick={toggleTheme}>
+                    <button type="button" className={styles.themeToggle} onClick={toggleTheme}>
                         {theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode"}
                     </button>
 
