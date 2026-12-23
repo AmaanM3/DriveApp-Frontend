@@ -1,67 +1,11 @@
 .manageBookings {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background: var(--color-surface);
     color: var(--color-text);
-}
-
-.manageBookings h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .manageBookings p {
     color: var(--color-text-muted);
     margin: 0 0 28px;
-}
-
-.bookingsTable {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.bookingsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.bookingsTable th {
-    background: var(--color-secondary);
-    color: var(--color-text-muted);
-    text-align: left;
-}
-
-.bookingsTable th,
-.bookingsTable td {
-    padding: 16px;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.bookingsTable td[colspan] {
-    text-align: center;
-    color: var(--color-text-muted);
-    padding: 40px;
-}
-
-.manageBookings button {
-    background: #1565c0;
-    color: var(--color-text);
-    border: none;
-    border-radius: 3px;
-    padding: 12px 25px;
-    cursor: pointer;
-}
-
-.manageBookings button:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-}
-
-.manageBookings button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
 }
 
 .bookingsTable button {
@@ -97,26 +41,7 @@
     margin-top: 24px;
 }
 
-@media (max-width: 900px) {
-    .manageBookings {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .manageBookings {
-        padding: 15px;
-    }
-
-    .manageBookings h1 {
-        font-size: 26px;
-    }
-
-    .bookingsTable th,
-    .bookingsTable td {
-        padding: 12px;
-    }
-
     .bookingsTable button {
         width: 100px;
         padding: 10px;

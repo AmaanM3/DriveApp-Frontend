@@ -1,3 +1,4 @@
+import pageStyles from "../Page.module.css";
 import { useState, useEffect } from "react";
 import { getInstructor, getUserId } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -15,49 +16,34 @@ function InstructorProfile() {
             .finally(() => setLoading(false));
     }, []);
 
+    const profileDetails = [
+        ["Navn", instructor?.name || "Ikke indlæst"],
+        ["E-mail", instructor?.email || "Ikke indlæst"],
+        ["Rolle", "Kørelærer"],
+        ["Konto-ID", instructor?.id || "Ikke indlæst"]
+    ];
+
     return (
         <div className="student-layout">
             <Sidebar role="instructor" />
 
-            <main className={styles.instructorProfile}>
+            <main className={`${pageStyles.page} ${styles.instructorProfile}`}>
                 <h1>Kørelærerprofil</h1>
                 <p>Dine kontooplysninger</p>
 
                 {message && <p role="status">{message}</p>}
-
-                {loading && (
-                    <p role="status">Henter profiloplysninger...</p>
-                )}
+                {loading && <p role="status">Henter profiloplysninger...</p>}
 
                 {!loading && instructor && (
                     <div className={styles.instructorProfileCard}>
                         <h2>Personlige oplysninger</h2>
 
-                        <div className={styles.instructorProfileRow}>
-                            <span>Navn</span>
-                            <span>
-                                {instructor.name || "Ikke indlæst"}
-                            </span>
-                        </div>
-
-                        <div className={styles.instructorProfileRow}>
-                            <span>E-mail</span>
-                            <span>
-                                {instructor.email || "Ikke indlæst"}
-                            </span>
-                        </div>
-
-                        <div className={styles.instructorProfileRow}>
-                            <span>Rolle</span>
-                            <span>Kørelærer</span>
-                        </div>
-
-                        <div className={styles.instructorProfileRow}>
-                            <span>Konto-ID</span>
-                            <span>
-                                {instructor.id || "Ikke indlæst"}
-                            </span>
-                        </div>
+                        {profileDetails.map(([label, value]) => (
+                            <div key={label} className={styles.instructorProfileRow}>
+                                <span>{label}</span>
+                                <span>{value}</span>
+                            </div>
+                        ))}
                     </div>
                 )}
             </main>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { registerStudent } from "../../api/api";
-import styles from "./Register.module.css";
+import styles from "../Auth.module.css";
 
 function Register() {
     const [message, setMessage] = useState("");

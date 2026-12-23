@@ -1,9 +1,9 @@
+import pageStyles from "../Page.module.css";
+import { getDateTime, formatDate, formatTimeRange } from "../../utils/lessonTime";
 import { useState, useEffect } from "react";
-import {
-    getAvailableLessons,
-    getMyBookings
-} from "../../api/api";
+import { getAvailableLessons, getMyBookings } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
+import DataTable from "../../components/DataTable/DataTable";
 import styles from "./StudentDashboard.module.css";
 
 function StudentDashboard() {
@@ -28,54 +28,35 @@ function StudentDashboard() {
     }, []);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setNow(new Date());
-        }, 60000);
-
+        const interval = setInterval(() => setNow(new Date()), 60000);
         return () => clearInterval(interval);
     }, []);
 
-    function getDateTime(date) {
-        const [year, month, day, hour, minute] = date;
-
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatDate(date) {
-        return getDateTime(date).toLocaleDateString("da-DK");
-    }
-
-    function formatTime(date, durationMinutes) {
-        const startTime = getDateTime(date);
-        const endTime = getDateTime(date);
-
-        endTime.setMinutes(endTime.getMinutes() + durationMinutes);
-
-        const options = {
-            hour: "2-digit",
-            minute: "2-digit"
-        };
-
-        return startTime.toLocaleTimeString("da-DK", options)
-            + " - "
-            + endTime.toLocaleTimeString("da-DK", options);
-    }
-
     const upcomingLessons = bookings
         .filter(booking => getDateTime(booking.lessonTime) > now)
-        .sort((a, b) =>
-            getDateTime(a.lessonTime) - getDateTime(b.lessonTime)
-        );
+        .sort((a, b) => getDateTime(a.lessonTime) - getDateTime(b.lessonTime));
 
     const futureAvailableLessons = availableLessons.filter(
         lesson => getDateTime(lesson.lessonTime) > now
     );
 
+    function getStatValue(loading, error, count) {
+        if (loading) return "...";
+        if (error) return "-";
+        return count;
+    }
+
+    const stats = [
+        ["Kommende køretimer", getStatValue(loadingBookings, bookingError, upcomingLessons.length)],
+        ["Mine bookinger", getStatValue(loadingBookings, bookingError, bookings.length)],
+        ["Ledige køretimer", getStatValue(loadingLessons, lessonError, futureAvailableLessons.length)]
+    ];
+
     return (
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.studentDashboard}>
+            <main className={`${pageStyles.page} ${styles.studentDashboard}`}>
                 <h1>Elevoversigt</h1>
                 <p>Få overblik over dit køreforløb</p>
 
@@ -83,99 +64,41 @@ function StudentDashboard() {
                 {lessonError && <p>{lessonError}</p>}
 
                 <div className={styles.dashboardStats}>
-                    <div className={styles.statCard}>
-                        <h3>Kommende køretimer</h3>
-                        <strong>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : upcomingLessons.length}
-                        </strong>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <h3>Mine bookinger</h3>
-                        <strong>
-                            {loadingBookings
-                                ? "..."
-                                : bookingError
-                                    ? "-"
-                                    : bookings.length}
-                        </strong>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <h3>Ledige køretimer</h3>
-                        <strong>
-                            {loadingLessons
-                                ? "..."
-                                : lessonError
-                                    ? "-"
-                                    : futureAvailableLessons.length}
-                        </strong>
-                    </div>
+                    {stats.map(([label, value]) => (
+                        <div key={label} className={styles.statCard}>
+                            <h3>{label}</h3>
+                            <strong>{value}</strong>
+                        </div>
+                    ))}
                 </div>
 
                 <h2>Kommende køretimer</h2>
 
-                <div className={styles.dashboardTable}>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dato</th>
-                                <th>Tid</th>
-                                <th>Type</th>
-                                <th>Kørelærer</th>
-                            </tr>
-                        </thead>
+                <DataTable
+                    columns={["Dato", "Tid", "Type", "Kørelærer"]}
+                    className={styles.dashboardTable}
+                >
+                    {loadingBookings && (
+                        <tr>
+                            <td colSpan={4}>Henter køretimer...</td>
+                        </tr>
+                    )}
 
-                        <tbody>
-                            {loadingBookings && (
-                                <tr>
-                                    <td colSpan={4}>
-                                        Henter køretimer...
-                                    </td>
-                                </tr>
-                            )}
+                    {upcomingLessons.map(booking => (
+                        <tr key={booking.id}>
+                            <td>{formatDate(booking.lessonTime)}</td>
+                            <td>{formatTimeRange(booking.lessonTime, booking.durationMinutes)}</td>
+                            <td>{booking.lessonType === "PRACTICAL" ? "Praktisk" : "Teori"}</td>
+                            <td>{booking.instructorName || "Ikke tildelt"}</td>
+                        </tr>
+                    ))}
 
-                            {upcomingLessons.map(booking => (
-                                <tr key={booking.id}>
-                                    <td>
-                                        {formatDate(booking.lessonTime)}
-                                    </td>
-
-                                    <td>
-                                        {formatTime(
-                                            booking.lessonTime,
-                                            booking.durationMinutes
-                                        )}
-                                    </td>
-
-                                    <td>
-                                        {booking.lessonType === "PRACTICAL"
-                                            ? "Praktisk"
-                                            : "Teori"}
-                                    </td>
-
-                                    <td>
-                                        {booking.instructorName || "Ikke tildelt"}
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {!loadingBookings &&
-                                !bookingError &&
-                                upcomingLessons.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4}>
-                                            Du har ingen kommende køretimer
-                                        </td>
-                                    </tr>
-                                )}
-                        </tbody>
-                    </table>
-                </div>
+                    {!loadingBookings && !bookingError && upcomingLessons.length === 0 && (
+                        <tr>
+                            <td colSpan={4}>Du har ingen kommende køretimer</td>
+                        </tr>
+                    )}
+                </DataTable>
             </main>
         </div>
     );

@@ -1,14 +1,6 @@
 .manageLessons {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background: var(--color-surface);
     color: var(--color-text);
-}
-
-.manageLessons h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .manageLessons p {
@@ -22,59 +14,8 @@
     align-items: flex-start;
 }
 
-.manageLessons button {
-    background: #1565c0;
-    color: var(--color-text);
-    border: none;
-    border-radius: 3px;
-    padding: 12px 25px;
-    cursor: pointer;
-}
-
-.manageLessons button:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-}
-
-.manageLessons button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.lessonsTable {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.lessonsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.lessonsTable th {
-    background: var(--color-secondary);
-    color: var(--color-text-muted);
-    text-align: left;
-}
-
-.lessonsTable th,
-.lessonsTable td {
-    padding: 16px;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.lessonsTable td[colspan] {
-    text-align: center;
-    color: var(--color-text-muted);
-    padding: 40px;
-}
-
 .lessonForm {
     max-width: 550px;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 30px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -84,33 +25,13 @@
     margin: 0 0 10px;
 }
 
-.lessonForm label {
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
 .lessonForm input,
 .lessonForm select {
-    background: var(--color-secondary);
-    border: 1px solid var(--color-border);
-    color: var(--color-text);
-    padding: 12px;
-    font-size: 15px;
     color-scheme: dark;
     min-width: 0;
 }
 
-.lessonForm input:disabled,
-.lessonForm select:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
 @media (max-width: 900px) {
-    .manageLessons {
-        padding: 20px;
-    }
-
     .lessonsHeader {
         flex-direction: column;
         gap: 16px;
@@ -119,28 +40,8 @@
 }
 
 @media (max-width: 480px) {
-    .manageLessons {
-        padding: 15px;
-    }
-
-    .manageLessons h1 {
-        font-size: 26px;
-    }
-
-    .lessonsTable th,
-    .lessonsTable td {
-        padding: 12px;
-    }
-
-    .lessonForm {
-        padding: 18px;
-    }
-
     .lessonForm input,
-    .lessonForm select {
-        width: 100%;
-    }
-
+    .lessonForm select,
     .lessonsHeader button,
     .lessonForm button {
         width: 100%;

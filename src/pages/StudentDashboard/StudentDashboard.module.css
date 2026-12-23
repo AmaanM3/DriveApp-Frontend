@@ -1,13 +1,5 @@
-.studentDashboard {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
-}
-
 .studentDashboard h1 {
-    font-size: 32px;
     color: var(--color-text);
-    margin: 0 0 8px;
 }
 
 .studentDashboard > p {
@@ -16,27 +8,17 @@
 }
 
 .dashboardStats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    composes: dashboardStats from "../Page.module.css";
     gap: 15px;
     margin-bottom: 35px;
 }
 
 .statCard {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
+    composes: dashboardStatCard from "../Page.module.css";
     border-radius: 0;
-    padding: 22px;
-}
-
-.statCard h3 {
-    font-size: 16px;
-    color: var(--color-text-muted);
-    margin: 0 0 15px;
 }
 
 .statCard strong {
-    font-size: 42px;
     color: #dceaff;
 }
 
@@ -47,16 +29,8 @@
 }
 
 .dashboardTable {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
+    composes: dashboardTable from "../Page.module.css";
     border-radius: 0;
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.dashboardTable table {
-    width: 100%;
-    border-collapse: collapse;
 }
 
 .dashboardTable th,
@@ -66,49 +40,13 @@
     border-bottom: 1px solid var(--color-border);
 }
 
-.dashboardTable th {
-    background-color: var(--color-secondary);
-    color: var(--color-text-muted);
-    font-weight: 500;
-}
-
-.dashboardTable td {
-    color: var(--color-text);
-}
-
 .dashboardTable tr:last-child td {
     border-bottom: none;
 }
 
-@media (max-width: 900px) {
-    .dashboardStats {
-        grid-template-columns: 1fr;
-    }
-
-    .studentDashboard {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .studentDashboard {
-        padding: 15px;
-    }
-
-    .studentDashboard h1 {
-        font-size: 26px;
-    }
-
     .studentDashboard h2 {
         font-size: 20px;
-    }
-
-    .statCard {
-        padding: 18px;
-    }
-
-    .statCard strong {
-        font-size: 36px;
     }
 
     .dashboardTable th,

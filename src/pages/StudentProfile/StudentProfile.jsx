@@ -1,9 +1,7 @@
+import pageStyles from "../Page.module.css";
+import StudentFields from "../../components/StudentFields/StudentFields";
 import { useState, useEffect } from "react";
-import {
-    getStudent,
-    updateStudent,
-    getUserId
-} from "../../api/api";
+import { getStudent, updateStudent, getUserId } from "../../api/api";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./StudentProfile.module.css";
 
@@ -13,12 +11,7 @@ function StudentProfile() {
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        phoneNumber: ""
-    });
+    const [formData, setFormData] = useState({ name: "", email: "", phoneNumber: "" });
 
     useEffect(() => {
         getStudent(getUserId())
@@ -39,27 +32,20 @@ function StudentProfile() {
     }
 
     function handleChange(event) {
-        setFormData({
-            ...formData,
-            [event.target.name]: event.target.value
-        });
+        const { name, value } = event.target;
+        setFormData(previous => ({ ...previous, [name]: value }));
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
 
-        if (saving) {
-            return;
-        }
+        if (saving) return;
 
         setSaving(true);
         setMessage("");
 
         try {
-            const updatedStudent = await updateStudent(
-                getUserId(),
-                formData
-            );
+            const updatedStudent = await updateStudent(getUserId(), formData);
 
             setStudent(updatedStudent);
             setIsEditing(false);
@@ -71,11 +57,19 @@ function StudentProfile() {
         }
     }
 
+    const profileDetails = [
+        ["Navn", student?.name || "Ikke indlæst"],
+        ["E-mail", student?.email || "Ikke indlæst"],
+        ["Telefonnummer", student?.phoneNumber || "Ikke indlæst"],
+        ["Rolle", student ? "Elev" : "Ikke indlæst"],
+        ["Konto-ID", student ? `#${student.id}` : "Ikke indlæst"]
+    ];
+
     return (
         <div className="student-layout">
             <Sidebar />
 
-            <main className={styles.studentProfile}>
+            <main className={`${pageStyles.page} ${styles.studentProfile}`}>
                 {message && <p role="status">{message}</p>}
 
                 {loading ? (
@@ -92,42 +86,12 @@ function StudentProfile() {
                             <section className={styles.profileCard}>
                                 <h2>Personlige oplysninger</h2>
 
-                                <div className={styles.profileRow}>
-                                    <span>Navn</span>
-                                    <strong>
-                                        {student?.name || "Ikke indlæst"}
-                                    </strong>
-                                </div>
-
-                                <div className={styles.profileRow}>
-                                    <span>E-mail</span>
-                                    <strong>
-                                        {student?.email || "Ikke indlæst"}
-                                    </strong>
-                                </div>
-
-                                <div className={styles.profileRow}>
-                                    <span>Telefonnummer</span>
-                                    <strong>
-                                        {student?.phoneNumber || "Ikke indlæst"}
-                                    </strong>
-                                </div>
-
-                                <div className={styles.profileRow}>
-                                    <span>Rolle</span>
-                                    <strong>
-                                        {student ? "Elev" : "Ikke indlæst"}
-                                    </strong>
-                                </div>
-
-                                <div className={styles.profileRow}>
-                                    <span>Konto-ID</span>
-                                    <strong>
-                                        {student
-                                            ? `#${student.id}`
-                                            : "Ikke indlæst"}
-                                    </strong>
-                                </div>
+                                {profileDetails.map(([label, value]) => (
+                                    <div key={label} className={styles.profileRow}>
+                                        <span>{label}</span>
+                                        <strong>{value}</strong>
+                                    </div>
+                                ))}
 
                                 <button
                                     className={styles.profileButton}
@@ -147,50 +111,12 @@ function StudentProfile() {
                         <section className={styles.profileEditCard}>
                             <h2>Rediger konto</h2>
 
-                            <form
-                                className={styles.profileForm}
-                                onSubmit={handleSubmit}
-                            >
-                                <label htmlFor="profile-name">
-                                    Fulde navn
-                                </label>
-
-                                <input
-                                    id="profile-name"
-                                    type="text"
-                                    name="name"
-                                    value={formData.name}
+                            <form className={styles.profileForm} onSubmit={handleSubmit}>
+                                <StudentFields
+                                    formData={formData}
                                     onChange={handleChange}
                                     disabled={saving}
-                                    required
-                                />
-
-                                <label htmlFor="profile-email">
-                                    E-mail
-                                </label>
-
-                                <input
-                                    id="profile-email"
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    disabled={saving}
-                                    required
-                                />
-
-                                <label htmlFor="profile-phone">
-                                    Telefonnummer
-                                </label>
-
-                                <input
-                                    id="profile-phone"
-                                    type="tel"
-                                    name="phoneNumber"
-                                    value={formData.phoneNumber}
-                                    onChange={handleChange}
-                                    disabled={saving}
-                                    required
+                                    profile
                                 />
 
                                 <button
@@ -198,9 +124,7 @@ function StudentProfile() {
                                     type="submit"
                                     disabled={saving}
                                 >
-                                    {saving
-                                        ? "Gemmer ændringer..."
-                                        : "Gem ændringer"}
+                                    {saving ? "Gemmer ændringer..." : "Gem ændringer"}
                                 </button>
 
                                 <button

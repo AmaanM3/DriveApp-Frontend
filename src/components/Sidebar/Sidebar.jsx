@@ -56,10 +56,6 @@ function Sidebar({ role = "student" }) {
                             Mine bookinger
                         </NavLink>
 
-                        <NavLink to="/student/ai">
-                            AI-assistent
-                        </NavLink>
-
                         <NavLink to="/student/profile">
                             Min profil
                         </NavLink>

@@ -1,14 +1,6 @@
 .manageStudents {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background: var(--color-surface);
     color: var(--color-text);
-}
-
-.manageStudents h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .manageStudents p {
@@ -16,63 +8,13 @@
     margin: 0 0 28px;
 }
 
-.studentsTable {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    min-height: 300px;
-    overflow-x: auto;
-}
-
-.studentsTable table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.studentsTable th {
-    background: var(--color-secondary);
-    color: var(--color-text-muted);
-    text-align: left;
-}
-
-.studentsTable th,
-.studentsTable td {
-    padding: 16px;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.studentsTable td[colspan] {
-    text-align: center;
-    color: var(--color-text-muted);
-    padding: 40px;
-}
-
-.manageStudents button {
-    background: #1565c0;
-    color: var(--color-text);
-    border: none;
-    border-radius: 3px;
-    padding: 12px 25px;
-    cursor: pointer;
-}
-
-.manageStudents button:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-}
-
-.manageStudents button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
 .studentsTable button {
     width: 140px;
 }
 
 .studentDetails {
+    composes: detailCard from "../Page.module.css";
     max-width: 690px;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 28px;
 }
 
 .studentDetails h2 {
@@ -80,15 +22,8 @@
 }
 
 .studentDetailsRow {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--color-border);
+    composes: detailRow from "../Page.module.css";
     overflow-wrap: anywhere;
-}
-
-.studentDetailsRow span:first-child {
-    color: var(--color-text-muted);
 }
 
 .studentActions {
@@ -118,9 +53,6 @@
 .studentEditCard {
     width: 550px;
     max-width: 100%;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 30px;
 }
 
 .studentEditCard h2 {
@@ -133,30 +65,15 @@
     gap: 10px;
 }
 
-.studentEditCard label {
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
 .studentEditCard input {
     width: 100%;
-    padding: 12px;
-    background: var(--color-secondary);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
-    font-size: 15px;
     margin-bottom: 8px;
     outline: none;
 }
 
 .studentEditCard input:focus {
     border-color: #1565c0;
-}
-
-.studentEditCard input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
 }
 
 .studentEditCard button {
@@ -176,39 +93,10 @@
     color: var(--color-error);
 }
 
-@media (max-width: 900px) {
-    .manageStudents {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .manageStudents {
-        padding: 15px;
-    }
-
-    .manageStudents h1 {
-        font-size: 26px;
-    }
-
-    .studentsTable th,
-    .studentsTable td {
-        padding: 12px;
-    }
-
     .studentsTable button {
         width: 100px;
         padding: 10px;
-    }
-
-    .studentDetails,
-    .studentEditCard {
-        padding: 18px;
-    }
-
-    .studentDetailsRow {
-        grid-template-columns: 1fr;
-        gap: 8px;
     }
 
     .studentActions {

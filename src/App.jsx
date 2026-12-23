@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, Outlet, Navigate } from "react-router";
 import { getHealth } from "./api/api";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
@@ -9,7 +9,6 @@ import Register from "./pages/Register/Register";
 import StudentDashboard from "./pages/StudentDashboard/StudentDashboard";
 import AvailableLessons from "./pages/AvailableLessons/AvailableLessons";
 import MyBookings from "./pages/MyBookings/MyBookings";
-import AiAssistant from "./pages/AiAssistant/AiAssistant";
 import StudentProfile from "./pages/StudentProfile/StudentProfile";
 import InstructorDashboard from "./pages/InstructorDashboard/InstructorDashboard";
 import ManageLessons from "./pages/ManageLessons/ManageLessons";
@@ -19,6 +18,19 @@ import InstructorProfile from "./pages/InstructorProfile/InstructorProfile";
 import NotFound from "./pages/NotFound/NotFound";
 
 function App() {
+    const [theme, setTheme] = useState(() =>
+        localStorage.getItem("theme") === "light" ? "light" : "dark"
+    );
+
+    function toggleTheme() {
+        setTheme(previous => previous === "dark" ? "light" : "dark");
+    }
+
+    useEffect(() => {
+        document.body.classList.toggle("light-mode", theme === "light");
+        localStorage.setItem("theme", theme);
+    }, [theme]);
+
     useEffect(() => {
         getHealth()
             .then(data => console.log("Backend:", data))
@@ -31,14 +43,14 @@ function App() {
 
             <Route path="/" element={
                 <>
-                    <Header />
+                    <Header theme={theme} toggleTheme={toggleTheme} />
                     <Home />
                 </>
             } />
 
             <Route element={
                 <>
-                    <Header simple />
+                    <Header simple theme={theme} toggleTheme={toggleTheme} />
                     <Outlet />
                 </>
             }>
@@ -50,7 +62,7 @@ function App() {
 
             <Route path="/student" element={
                 <ProtectedRoute role="student">
-                    <Header />
+                    <Header theme={theme} toggleTheme={toggleTheme} />
                     <Outlet />
                 </ProtectedRoute>
             }>
@@ -59,7 +71,6 @@ function App() {
                 <Route path="dashboard" element={<StudentDashboard />} />
                 <Route path="lessons" element={<AvailableLessons />} />
                 <Route path="bookings" element={<MyBookings />} />
-                <Route path="ai" element={<AiAssistant />} />
                 <Route path="profile" element={<StudentProfile />} />
             </Route>
 
@@ -67,7 +78,7 @@ function App() {
 
             <Route path="/instructor" element={
                 <ProtectedRoute role="instructor">
-                    <Header />
+                    <Header theme={theme} toggleTheme={toggleTheme} />
                     <Outlet />
                 </ProtectedRoute>
             }>

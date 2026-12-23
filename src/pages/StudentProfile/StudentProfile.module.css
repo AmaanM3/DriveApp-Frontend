@@ -1,14 +1,6 @@
 .studentProfile {
-    flex: 1;
-    min-width: 0;
-    padding: 38px;
     background-color: var(--color-surface);
     color: var(--color-text);
-}
-
-.studentProfile h1 {
-    font-size: 32px;
-    margin: 0 0 8px;
 }
 
 .studentProfile > p {
@@ -22,11 +14,9 @@
 }
 
 .profileCard {
+    composes: detailCard from "../Page.module.css";
     width: 690px;
     max-width: 100%;
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 28px;
     box-sizing: border-box;
 }
 
@@ -38,11 +28,8 @@
 }
 
 .profileRow {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
+    composes: detailRow from "../Page.module.css";
     align-items: center;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--color-border);
 }
 
 .profileRow span {
@@ -82,11 +69,9 @@
 }
 
 .profileEditCard {
+    composes: formCard from "../Page.module.css";
     width: 550px;
     max-width: 100%;
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    padding: 30px;
     box-sizing: border-box;
 }
 
@@ -96,18 +81,8 @@
     gap: 10px;
 }
 
-.profileForm label {
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
 .profileForm input {
     width: 100%;
-    padding: 12px;
-    background-color: var(--color-secondary);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    font-size: 15px;
     box-sizing: border-box;
     margin-bottom: 8px;
     outline: none;
@@ -136,40 +111,15 @@
     background-color: var(--color-border);
 }
 
-.profileForm input:disabled,
 .profileBackButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-@media (max-width: 900px) {
-    .studentProfile {
-        padding: 20px;
-    }
-}
-
 @media (max-width: 480px) {
-    .studentProfile {
-        padding: 15px;
-    }
-
-    .studentProfile h1 {
-        font-size: 26px;
-    }
-
-    .profileCard,
-    .profileEditCard {
-        padding: 18px;
-    }
-
     .profileCard h2,
     .profileEditCard h2 {
         font-size: 22px;
-    }
-
-    .profileRow {
-        grid-template-columns: 1fr;
-        gap: 8px;
     }
 
     .profileCard .profileButton {

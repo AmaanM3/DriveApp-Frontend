@@ -3,18 +3,12 @@ import { NavLink, useNavigate } from "react-router";
 import { AuthContext } from "../../context/AuthContext";
 import styles from "./Header.module.css";
 
-function Header({ simple = false }) {
+function Header({ simple = false, theme, toggleTheme }) {
     const navigate = useNavigate();
-
     const { token, role, handleLogout } = useContext(AuthContext);
 
-    const dashboard = role === "instructor"
-        ? "/instructor/dashboard"
-        : "/student/dashboard";
-
-    const lessons = role === "instructor"
-        ? "/instructor/lessons"
-        : "/student/lessons";
+    const dashboard = `/${role}/dashboard`;
+    const lessons = `/${role}/lessons`;
 
     function onLogout() {
         handleLogout();
@@ -46,14 +40,15 @@ function Header({ simple = false }) {
                         )}
                     </div>
 
+                    <button type="button" className={styles.themeToggle} onClick={toggleTheme}>
+                        {theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode"}
+                    </button>
+
                     {!simple && (
                         <div className={styles.navRight}>
                             {token ? (
                                 <>
-                                    <NavLink to={dashboard}>
-                                        Dashboard
-                                    </NavLink>
-
+                                    <NavLink to={dashboard}>Dashboard</NavLink>
                                     <NavLink
                                         to="/login"
                                         onClick={onLogout}
@@ -64,10 +59,7 @@ function Header({ simple = false }) {
                                 </>
                             ) : (
                                 <>
-                                    <NavLink to="/login">
-                                        Log ind
-                                    </NavLink>
-
+                                    <NavLink to="/login">Log ind</NavLink>
                                     <NavLink
                                         to="/register"
                                         className={styles.registerButton}
